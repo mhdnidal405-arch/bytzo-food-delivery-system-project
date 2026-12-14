@@ -1,0 +1,24 @@
+import { Navigate, useLocation } from 'react-router-dom'
+import { useBtz } from '../context/BtzContext'
+
+export default function ProtectedRoute({ allowedRoles, children }) {
+  const { user } = useBtz()
+  const location = useLocation()
+
+  if (!user) {
+    const hash = allowedRoles?.includes('admin')
+      ? '#admin'
+      : allowedRoles?.includes('owner')
+      ? '#owner'
+      : ''
+    return <Navigate to={`/login${hash}`} state={{ from: location.pathname + location.search }} replace />
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    if (user.role === 'admin') return <Navigate to="/admin/dashboard" replace />
+    if (user.role === 'owner') return <Navigate to="/owner/dashboard" replace />
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}

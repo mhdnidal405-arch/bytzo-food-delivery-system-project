@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bytzo — Online Ordering &amp; Payment (Test Mode)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="./payment.css" />
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header class="bytzo-header">
+        <div class="bytzo-header-inner">
+            <a href="../../index.html" class="bytzo-brand" aria-label="bytzo home">
+                <span class="bytzo-logo-badge">
+                    <svg class="bytzo-logo-svg" viewBox="0 0 210 68" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        role="img" aria-label="bytzo logo">
+                        <!-- b with purple fish inside -->
+                        <path
+                            d="M16 10C16 7.79 17.79 6 20 6C22.21 6 24 7.79 24 10V26.2C26.9 23.6 30.7 22 35 22C44.39 22 52 29.61 52 39C52 48.39 44.39 56 35 56C25.61 56 16 49.4 16 39V10Z"
+                            fill="#FFFFFF" />
+                        <circle cx="34.5" cy="39" r="10.2" fill="#14111D" />
+                        <!-- tiny purple fish -->
+                        <ellipse cx="35.5" cy="39" rx="5.2" ry="3.2" fill="#7B2CBF" />
+                        <path d="M29.8 39L26.5 36.4V41.6L29.8 39Z" fill="#7B2CBF" />
+
+                        <!-- y as a white fork -->
+                        <rect x="61" y="21" width="4.4" height="14" rx="2.2" fill="#FFFFFF" />
+                        <rect x="68.3" y="21" width="4.4" height="14" rx="2.2" fill="#FFFFFF" />
+                        <rect x="75.6" y="21" width="4.4" height="14" rx="2.2" fill="#FFFFFF" />
+                        <path
+                            d="M61 32C61 37.8 65.2 42 70.5 42C75.8 42 80 37.8 80 32V34C80 39.2 76.2 43.3 73.2 44.5V60C73.2 61.9 71.9 63.2 70.5 63.2C69.1 63.2 67.8 61.9 67.8 60V44.5C64.8 43.3 61 39.2 61 34V32Z"
+                            fill="#FFFFFF" />
+
+                        <!-- t -->
+                        <path
+                            d="M94 12C94 9.79 95.79 8 98 8C100.21 8 102 9.79 102 12V22H108C110.21 22 112 23.79 112 26C112 28.21 110.21 30 108 30H102V43.5C102 46.6 103.8 48 106.8 48H108.5C110.71 48 112.5 49.79 112.5 52C112.5 54.21 110.71 56 108.5 56H105.5C98.2 56 94 51.6 94 44.2V12Z"
+                            fill="#FFFFFF" />
+
+                        <!-- z in light green -->
+                        <path
+                            d="M121 25C121 22.79 122.79 21 125 21H145C147.8 21 149.4 24.1 147.8 26.4L132.4 48H145.5C147.71 48 149.5 49.79 149.5 52C149.5 54.21 147.71 56 145.5 56H124.5C121.6 56 120 52.8 121.7 50.5L137.1 29H125C122.79 29 121 27.21 121 25Z"
+                            fill="#8EE02E" />
+
+                        <!-- o bitten purple ring with cream center -->
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M174 20C163.5 20 155 28.5 155 39C155 49.5 163.5 58 174 58C184.5 58 193 49.5 193 39C193 35.8 192.2 32.8 190.8 30.2C189.2 31.3 187.1 31.3 185.5 30.1C183.7 28.7 183.4 26.1 184.7 24.2C181.7 21.6 178 20 174 20ZM174 29C168.48 29 164 33.48 164 39C164 44.52 168.48 49 174 49C179.52 49 184 44.52 184 39C184 33.48 179.52 29 174 29Z"
+                            fill="#7B2CBF" />
+                        <circle cx="174" cy="39" r="9" fill="#FAF6E8" />
+                    </svg>
+                </span>
+                <span class="bytzo-brand-tag">Food Delivery</span>
+            </a>
+
+            <nav class="bytzo-nav" aria-label="Platform sections">
+                <button type="button" class="nav-pill" data-portal-msg="Restaurants">Restaurants</button>
+                <button type="button" class="nav-pill" data-portal-msg="Categories">Categories</button>
+                <button type="button" class="nav-pill active" id="navCheckoutBtn">Order &amp; Payment</button>
+                <button type="button" class="nav-pill" id="navTrackingBtn">Order Tracking</button>
+                <button type="button" class="nav-pill" data-portal-msg="Owner Dashboard">Owner Portal</button>
+                <button type="button" class="nav-pill" data-portal-msg="Admin Dashboard">Admin</button>
+            </nav>
+
+            <div class="header-actions">
+                <div class="test-mode-pill" title="Simulated payment gateway for safe testing">
+                    <span class="pulse-dot"></span>
+                    TEST MODE
+                </div>
+                <button type="button" class="customer-chip" id="customerToggleBtn"
+                    title="Switch customer account state">
+                    <span class="customer-avatar" id="customerAvatar">AR</span>
+                    <span id="customerChipLabel">Aarav (Signed in)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="bytzo-main">
+        <!-- Hero Banner -->
+        <section class="hero-banner">
+            <div class="hero-banner-text">
+                <h1>Complete Your Bytzo Order</h1>
+                <p>
+                    Review your cart, customize delivery details, pay safely in Test Mode, and track your order live.
+                </p>
+            </div>
+            <div class="hero-mode-switch" role="tablist" aria-label="Order view switch">
+                <button type="button" class="mode-tab-btn active" id="tabCheckoutView">
+                    Checkout &amp; Payment
+                </button>
+                <button type="button" class="mode-tab-btn" id="tabTrackingView">
+                    Live Order Tracking
+                </button>
+            </div>
+        </section>
+
+        <!-- 4-Step Progress Stepper -->
+        <section class="checkout-stepper" aria-label="Checkout progress">
+            <div class="step-card completed" id="stepCard1">
+                <span class="step-num">✓</span>
+                <div class="step-info">
+                    <strong>1. Shopping Cart</strong>
+                    <span id="stepCartSummary">3 items selected</span>
+                </div>
+            </div>
+            <div class="step-card active" id="stepCard2">
+                <span class="step-num">2</span>
+                <div class="step-info">
+                    <strong>2. Online Ordering</strong>
+                    <span>Customer &amp; delivery</span>
+                </div>
+            </div>
+            <div class="step-card active" id="stepCard3">
+                <span class="step-num">3</span>
+                <div class="step-info">
+                    <strong>3. Test Payment</strong>
+                    <span>Card, Wallet or COD</span>
+                </div>
+            </div>
+            <div class="step-card" id="stepCard4">
+                <span class="step-num">4</span>
+                <div class="step-info">
+                    <strong>4. Order Tracking</strong>
+                    <span id="stepTrackSummary">Awaiting order</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+           VIEW 1: ORDERING & PAYMENT (Modules 4, 5, 7)
+           ================================================================ -->
+        <section id="checkoutView" class="checkout-grid">
+            <!-- Left Column: Delivery & Payment -->
+            <div>
+                <!-- Customer & Delivery Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">📍</span>
+                            <div>
+                                <h2 class="card-title">Customer &amp; Delivery Details</h2>
+                                <p class="card-subtitle">Module 1 &amp; 5 — Account verification and online ordering</p>
+                            </div>
+                        </div>
+                        <span class="badge-green" id="accountStatusBadge">Verified Customer</span>
+                    </div>
+
+                    <!-- Saved Address Tiles -->
+                    <div class="option-grid" id="addressTiles">
+                        <button type="button" class="select-tile selected" data-address="home">
+                            <div class="select-tile-top">
+                                <strong>🏠 Home</strong>
+                                <span class="tile-price">Default</span>
+                            </div>
+                            <span>42 Lavender Park, Apt 4B, Greenview</span>
+                        </button>
+                        <button type="button" class="select-tile" data-address="office">
+                            <div class="select-tile-top">
+                                <strong>💼 Office</strong>
+                            </div>
+                            <span>880 Tech Hub Plaza, Floor 5</span>
+                        </button>
+                        <button type="button" class="select-tile" data-address="custom">
+                            <div class="select-tile-top">
+                                <strong>✏️ Custom</strong>
+                            </div>
+                            <span>Enter a different delivery address</span>
+                        </button>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label class="form-label" for="customerName">Full Name</label>
+                            <input class="form-input" id="customerName" type="text" value="Aarav Rao" required />
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="customerPhone">Phone Number</label>
+                            <input class="form-input" id="customerPhone" type="tel" value="+1 (555) 284-9031"
+                                required />
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="customerEmail">Receipt Email</label>
+                            <input class="form-input" id="customerEmail" type="email" value="aarav.rao@bytzo.demo"
+                                required />
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="deliverySchedule">Delivery Window</label>
+                            <select class="form-select" id="deliverySchedule">
+                                <option value="asap">ASAP (25–35 mins)</option>
+                                <option value="slot1">Today, 6:30 PM – 7:00 PM</option>
+                                <option value="slot2">Today, 7:30 PM – 8:00 PM</option>
+                            </select>
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label" for="streetAddress">Delivery Street Address</label>
+                            <input class="form-input" id="streetAddress" type="text"
+                                value="42 Lavender Park, Apt 4B, Greenview" required />
+                        </div>
+                        <div class="form-field full">
+                            <label class="form-label" for="deliveryNotes">Delivery &amp; Kitchen Instructions</label>
+                            <textarea class="form-textarea" id="deliveryNotes"
+                                placeholder="e.g., Ring bell #4B, leave at front porch, extra napkins...">Leave at the front lobby desk and call upon arrival.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Speed Options -->
+                    <div style="margin-top: 16px">
+                        <div class="form-label" style="margin-bottom: 8px">Delivery Speed</div>
+                        <div class="option-grid" id="deliverySpeedTiles">
+                            <button type="button" class="select-tile selected" data-speed="standard" data-fee="2.99">
+                                <div class="select-tile-top">
+                                    <strong>Standard</strong>
+                                    <span class="tile-price">₹2.99</span>
+                                </div>
+                                <span>25–35 mins • Direct route</span>
+                            </button>
+                            <button type="button" class="select-tile" data-speed="priority" data-fee="4.99">
+                                <div class="select-tile-top">
+                                    <strong>⚡ Priority</strong>
+                                    <span class="tile-price">₹4.99</span>
+                                </div>
+                                <span>15–20 mins • Express rider</span>
+                            </button>
+                            <button type="button" class="select-tile" data-speed="pickup" data-fee="0">
+                                <div class="select-tile-top">
+                                    <strong>🛍️ Self Pickup</strong>
+                                    <span class="tile-price">Free</span>
+                                </div>
+                                <span>Ready in 15 mins at counter</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Integration (Test Mode) Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon green">💳</span>
+                            <div>
+                                <h2 class="card-title">Payment Integration (Test Mode)</h2>
+                                <p class="card-subtitle">Module 7 — Simulated sandbox gateway (no real charges)</p>
+                            </div>
+                        </div>
+                        <span class="badge-soft">SSL Sandbox</span>
+                    </div>
+
+                    <!-- Test Mode Sandbox Presets -->
+                    <div class="test-sandbox-notice">
+                        <div class="test-sandbox-top">
+                            <div>
+                                <strong>🧪 Test Mode Active — Quick Fill Test Cards</strong>
+                                <p>Select a scenario below to test instant approval or a declined card error.</p>
+                            </div>
+                        </div>
+                        <div class="test-preset-row">
+                            <button type="button" class="preset-btn" data-preset="visa">
+                                ✓ Test Visa •••• 4242 (Success)
+                            </button>
+                            <button type="button" class="preset-btn" data-preset="mastercard">
+                                ✓ Test Mastercard •••• 5555 (Success)
+                            </button>
+                            <button type="button" class="preset-btn decline" data-preset="decline">
+                                ✕ Test Declined •••• 0002 (Fail)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Tabs -->
+                    <div class="payment-tabs" role="tablist">
+                        <button type="button" class="payment-tab active" data-method="card">
+                            <span class="payment-tab-title">💳 Test Card</span>
+                            <span class="payment-tab-sub">Visa / Mastercard</span>
+                        </button>
+                        <button type="button" class="payment-tab" data-method="wallet">
+                            <span class="payment-tab-title">⚡ Bytzo Wallet / UPI</span>
+                            <span class="payment-tab-sub">Instant Test Credit</span>
+                        </button>
+                        <button type="button" class="payment-tab" data-method="cod">
+                            <span class="payment-tab-title">💵 Cash on Delivery</span>
+                            <span class="payment-tab-sub">Pay at doorstep</span>
+                        </button>
+                    </div>
+
+                    <!-- Card Panel -->
+                    <div class="payment-panel" id="panelCard">
+                        <div class="form-grid">
+                            <div class="form-field full">
+                                <label class="form-label" for="cardHolder">Cardholder Name</label>
+                                <input class="form-input" id="cardHolder" type="text" value="Aarav Rao" />
+                            </div>
+                            <div class="form-field full">
+                                <label class="form-label" for="cardNumber">Test Card Number</label>
+                                <input class="form-input" id="cardNumber" type="text" maxlength="19"
+                                    value="4242 4242 4242 4242" placeholder="4242 4242 4242 4242" />
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="cardExpiry">Expiry (MM/YY)</label>
+                                <input class="form-input" id="cardExpiry" type="text" maxlength="5" value="12/28" />
+                            </div>
+                            <div class="form-field">
+                                <label class="form-label" for="cardCvc">Security Code (CVC)</label>
+                                <input class="form-input" id="cardCvc" type="password" maxlength="4" value="424" />
+                            </div>
+                        </div>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="saveCardCheck" checked />
+                            Save this test card to my Bytzo customer profile
+                        </label>
+                    </div>
+
+                    <!-- Wallet / UPI Panel -->
+                    <div class="payment-panel hidden" id="panelWallet">
+                        <div class="wallet-box">
+                            <div>
+                                <strong style="display: block; font-size: 14px">Bytzo Test Wallet Balance</strong>
+                                <span style="font-size: 12.5px; color: var(--bytzo-muted)">
+                                    Available sandbox credits for instant checkout
+                                </span>
+                            </div>
+                            <div class="wallet-balance">₹120.00</div>
+                        </div>
+                        <div class="form-field">
+                            <label class="form-label" for="testUpiId">Test UPI / Handle (Optional)</label>
+                            <input class="form-input" id="testUpiId" type="text" value="aarav.test@bytzo" />
+                        </div>
+                    </div>
+
+                    <!-- COD Panel -->
+                    <div class="payment-panel hidden" id="panelCod">
+                        <strong style="display: block; margin-bottom: 6px; font-size: 14.5px">
+                            Pay Cash or Card at Your Doorstep
+                        </strong>
+                        <p style="margin: 0; font-size: 13.5px; color: var(--bytzo-muted); line-height: 1.5">
+                            Your order will be sent straight to the restaurant kitchen. Please keep exact change ready
+                            or ask the rider for contactless QR payment upon delivery.
+                        </p>
+                    </div>
+
+                    <!-- Courier Tip -->
+                    <div class="tip-section">
+                        <div class="tip-header">
+                            <strong>💚 Tip Your Delivery Partner</strong>
+                            <span>100% goes to your rider</span>
+                        </div>
+                        <div class="tip-pills" id="tipPills">
+                            <button type="button" class="tip-pill" data-tip="0">₹0</button>
+                            <button type="button" class="tip-pill active" data-tip="2">₹2.00</button>
+                            <button type="button" class="tip-pill" data-tip="4">₹4.00</button>
+                            <button type="button" class="tip-pill" data-tip="6">₹6.00</button>
+                        </div>
+                    </div>
+
+                    <!-- Alert Message Area -->
+                    <div id="paymentAlert" class="alert-box error hidden" role="alert">
+                        <span id="paymentAlertText"></span>
+                        <button type="button" class="preset-btn" id="dismissAlertBtn">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Sticky Cart & Order Summary -->
+            <aside class="summary-sticky">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">🛒</span>
+                            <div>
+                                <h2 class="card-title">Order Summary</h2>
+                                <p class="card-subtitle">Module 4 — Shopping Cart</p>
+                            </div>
+                        </div>
+                        <span class="badge-soft" id="itemCountBadge">3 items</span>
+                    </div>
+
+                    <!-- Restaurant Info -->
+                    <div class="restaurant-summary-bar">
+                        <div class="restaurant-meta">
+                            <span class="restaurant-emblem">🥗</span>
+                            <div>
+                                <strong>Saffron &amp; Sprout Kitchen</strong>
+                                <span>★ 4.9 • 25–35 min • Healthy Bowls &amp; Grill</span>
+                            </div>
+                        </div>
+                        <span class="badge-green">Open</span>
+                    </div>
+
+                    <!-- Cart Items -->
+                    <div class="cart-list" id="cartList"></div>
+
+                    <!-- Quick Add-ons -->
+                    <div class="addon-strip">
+                        <div class="addon-strip-title">⚡ Quick Add-ons (Test Cart Editing)</div>
+                        <div class="addon-buttons">
+                            <button type="button" class="addon-btn" data-addon-id="mint-lemonade">
+                                + Mint Lime Fizz (₹3.50)
+                            </button>
+                            <button type="button" class="addon-btn" data-addon-id="truffle-fries">
+                                + Herb Garlic Fries (₹4.75)
+                            </button>
+                            <button type="button" class="addon-btn" data-addon-id="matcha-cookie">
+                                + Matcha Cookie (₹2.95)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Promo Code -->
+                    <div class="promo-row">
+                        <input class="form-input" id="promoInput" type="text" placeholder="Promo code (try BYTZO20)" />
+                        <button type="button" class="btn-secondary" id="applyPromoBtn">Apply</button>
+                    </div>
+                    <div class="promo-chips">
+                        <button type="button" class="promo-chip" data-code="BYTZO20">Use BYTZO20 (20% off)</button>
+                        <button type="button" class="promo-chip" data-code="FREEDEL">Use FREEDEL (Free
+                            delivery)</button>
+                    </div>
+                    <div id="promoFeedback" class="alert-box success hidden" style="margin-top: 0; margin-bottom: 14px">
+                        <span id="promoFeedbackText"></span>
+                    </div>
+
+                    <!-- Cost Breakdown -->
+                    <div class="totals-list">
+                        <div class="total-line">
+                            <span>Subtotal</span>
+                            <span id="summarySubtotal">₹0.00</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Delivery Fee</span>
+                            <span id="summaryDelivery">₹2.99</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Platform &amp; Service Fee</span>
+                            <span id="summaryService">₹1.49</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Estimated Tax (8%)</span>
+                            <span id="summaryTax">₹0.00</span>
+                        </div>
+                        <div class="total-line">
+                            <span>Courier Tip</span>
+                            <span id="summaryTip">₹2.00</span>
+                        </div>
+                        <div class="total-line discount hidden" id="summaryDiscountRow">
+                            <span>Promo Discount</span>
+                            <span id="summaryDiscount">-₹0.00</span>
+                        </div>
+                        <div class="total-line grand">
+                            <span>Total (Test Mode)</span>
+                            <span id="summaryGrandTotal">₹0.00</span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-pay-primary" id="placeOrderBtn">
+                        <span>Pay ₹0.00 &amp; Place Order</span>
+                    </button>
+                    <p class="secure-footnote">
+                        🔒 Encrypted Test Mode Checkout • Instant simulated confirmation &amp; live tracking
+                    </p>
+                </div>
+            </aside>
+        </section>
+
+        <!-- ================================================================
+           VIEW 2: ORDER CONFIRMATION & LIVE ORDER TRACKING (Module 6)
+           ================================================================ -->
+        <section id="trackingView" class="tracking-layout hidden">
+            <div>
+                <div class="order-status-hero">
+                    <div>
+                        <div class="order-id-pill">
+                            <span>ORDER</span>
+                            <span id="trackOrderId">#BTZ-84920</span>
+                            <span>•</span>
+                            <span id="trackPaymentBadge">PAID (TEST MODE)</span>
+                        </div>
+                        <h2 id="trackHeadline">Restaurant Confirmed Your Order!</h2>
+                        <p id="trackSubline">
+                            Saffron &amp; Sprout Kitchen is firing up your fresh meal right now.
+                        </p>
+                    </div>
+                    <div class="eta-box">
+                        <span>Estimated Arrival</span>
+                        <strong id="trackEta">24 mins</strong>
+                    </div>
+                </div>
+
+                <!-- 5-Stage Live Tracker -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon green">🛵</span>
+                            <div>
+                                <h2 class="card-title">Live Order Tracking</h2>
+                                <p class="card-subtitle">Module 6 — Real-time kitchen &amp; courier milestones</p>
+                            </div>
+                        </div>
+                        <span class="badge-green" id="trackStageBadge">Stage 2 of 5</span>
+                    </div>
+
+                    <div class="tracker-steps" id="trackerSteps"></div>
+
+                    <!-- Courier Card -->
+                    <div class="courier-card" id="courierCard">
+                        <div class="courier-info">
+                            <span class="courier-avatar">🚴</span>
+                            <div>
+                                <strong style="display: block; font-size: 14.5px">Maya Lin • Bytzo Pro Courier</strong>
+                                <span style="font-size: 12.5px; color: var(--bytzo-muted)">
+                                    ★ 4.96 • Electric Bike • Insulated Purple Thermal Bag
+                                </span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-secondary" id="pingCourierBtn">Message Rider</button>
+                    </div>
+
+                    <div class="tracker-controls">
+                        <button type="button" class="btn-green" id="advanceStatusBtn">
+                            ▶ Simulate Next Order Stage
+                        </button>
+                        <button type="button" class="btn-secondary" id="newOrderBtn">
+                            ← Place Another Test Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Receipt & Order Details -->
+            <aside>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span class="card-icon">🧾</span>
+                            <div>
+                                <h2 class="card-title">Test Payment Receipt</h2>
+                                <p class="card-subtitle">Verified sandbox transaction record</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="receipt-meta-grid">
+                        <div class="receipt-meta-item">
+                            <span>Transaction ID</span>
+                            <strong id="receiptTxnId">TXN_TEST_904812</strong>
+                        </div>
+                        <div class="receipt-meta-item">
+                            <span>Payment Method</span>
+                            <strong id="receiptMethod">Visa •••• 4242</strong>
+                        </div>
+                        <div class="receipt-meta-item">
+                            <span>Customer</span>
+                            <strong id="receiptCustomer">Aarav Rao</strong>
+                        </div>
+                        <div class="receipt-meta-item">
+                            <span>Placed At</span>
+                            <strong id="receiptTime">Just now</strong>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px">
+                        <div class="form-label" style="margin-bottom: 6px">Delivering To</div>
+                        <div id="receiptAddress" style="
+                  font-size: 13.5px;
+                  color: var(--bytzo-muted);
+                  background: #faf8ff;
+                  border: 1px solid var(--bytzo-border);
+                  border-radius: 10px;
+                  padding: 10px 12px;
+                ">
+                            42 Lavender Park, Apt 4B, Greenview
+                        </div>
+                    </div>
+
+                    <div class="totals-list" id="receiptItemsList"></div>
+
+                    <div class="totals-list" style="margin-bottom: 0">
+                        <div class="total-line grand">
+                            <span>Amount Charged (Test)</span>
+                            <span id="receiptTotal">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- Platform Architecture Strip (9 Modules from Instructions) -->
+        <section class="platform-modules-card" aria-label="Bytzo platform modules">
+            <div class="platform-modules-head">
+                <h3>Bytzo Website Modules</h3>
+                <span class="badge-soft">Purple • White • Light Green Theme</span>
+            </div>
+            <div class="modules-grid">
+                <div class="module-chip"><span class="module-num">1</span> Customer Registration &amp; Login</div>
+                <div class="module-chip"><span class="module-num">2</span> Restaurant Listings</div>
+                <div class="module-chip"><span class="module-num">3</span> Food Categories &amp; Search</div>
+                <div class="module-chip active-module"><span class="module-num">4</span> Shopping Cart (Active)</div>
+                <div class="module-chip active-module"><span class="module-num">5</span> Online Ordering (Active)</div>
+                <div class="module-chip active-module"><span class="module-num">6</span> Order Tracking (Active)</div>
+                <div class="module-chip active-module"><span class="module-num">7</span> Payment (Test Mode)</div>
+                <div class="module-chip"><span class="module-num">8</span> Restaurant Owner Dashboard</div>
+                <div class="module-chip"><span class="module-num">9</span> Admin Dashboard</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Test Payment Processing Modal -->
+    <div id="processingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div class="spinner"></div>
+            <h2 style="margin: 0 0 8px; font-size: 20px">Authorizing Test Payment...</h2>
+            <p style="margin: 0; font-size: 14px; color: var(--bytzo-muted)" id="processingModalSub">
+                Connecting to Bytzo Sandbox Gateway. No real funds are charged.
+            </p>
+        </div>
+    </div>
+
+    <script src="./payment.js"></script>
+</body>
+
+</html>

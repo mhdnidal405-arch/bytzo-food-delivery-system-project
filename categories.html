@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#5b168f">
+  <title>Bytzo | Food Categories</title>
+  <style>
+    :root{color-scheme:light;--purple:#51168d;--purple2:#7022b6;--ink:#19132b;--muted:#766d89;--lime:#7fe326;--line:#eadff4;--shadow:0 14px 35px #48247716}
+    *{box-sizing:border-box} [hidden]{display:none!important}
+    body{margin:0;min-height:100vh;padding:0 0 112px;color:var(--ink);font:16px/1.45 Inter,"Segoe UI",system-ui,sans-serif;background:linear-gradient(116deg,#f2f9e9 0%,#f8f2ff 42%,#f0e4ff 100%)}
+    button{font:inherit;color:inherit}button:focus-visible{outline:3px solid #ad79e4;outline-offset:3px}
+    .topline{height:7px;background:linear-gradient(90deg,#7d38d1,#4b128b);box-shadow:0 2px 12px #57229d66}
+    main{max-width:1240px;margin:auto;padding:35px 24px 40px}
+    .intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:0 2px 19px}
+    h1{font-size:clamp(1.55rem,3vw,2.15rem);letter-spacing:-.04em;margin:0;color:#35145b}.intro p{margin:4px 0 0;color:var(--muted)}
+    .carousel-tools{display:flex;align-items:center;gap:8px}.carousel-tools button{width:38px;height:38px;border:1px solid #ddcbed;background:#fff;border-radius:50%;color:var(--purple);font-size:1.2rem;box-shadow:0 3px 10px #43177b10}.carousel-tools button:hover{background:#f6efff}.hint{font-size:.78rem;color:var(--muted);margin-right:5px}
+    .carousel{position:relative;overflow:hidden;padding:4px 2px 13px;touch-action:pan-y}.track{display:flex;gap:17px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:1px 0 6px}.track::-webkit-scrollbar{display:none}
+    .category{scroll-snap-align:start;flex:0 0 clamp(142px,16vw,180px);min-height:205px;border:2px solid transparent;border-radius:25px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 14px 16px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}.category:hover{transform:translateY(-3px);box-shadow:0 16px 35px #48247722}.category[aria-pressed="true"]{border-color:#7224b9;box-shadow:0 8px 26px #6324a72c;background:linear-gradient(#fff,#fdfaff)}
+    .emoji{width:86px;height:86px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#f2eafd,#eff8df);font-size:36px;margin:0 0 10px}.category strong{font-size:1.01rem;line-height:1.2;min-height:2.4em;display:grid;place-items:center;color:#160f23}.category small{font-size:.89rem;color:#74678b;margin-top:4px}.category .selected{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--purple);font-weight:800;margin-top:5px;min-height:1em}
+    .section{margin:24px 2px 18px;display:flex;align-items:center;justify-content:space-between;gap:15px}.section h2{font-size:1.35rem;color:#35145b;margin:0}.section p{margin:3px 0 0;color:var(--muted);font-size:.9rem}.badge{white-space:nowrap;border-radius:99px;padding:6px 11px;background:#f0e6fb;color:#5c2389;font-size:.8rem;font-weight:700}
+    .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:15px}.dish{background:#fff;border:1px solid #f0e8f6;border-radius:19px;box-shadow:0 8px 24px #4824770d;padding:17px;display:flex;gap:13px;align-items:center}.dish-icon{width:58px;height:58px;border-radius:16px;background:#f5effb;display:grid;place-items:center;font-size:28px;flex:none}.dish-info{min-width:0;flex:1}.dish-info h3{margin:0;font-size:1rem}.dish-info p{margin:4px 0 0;color:var(--muted);font-size:.81rem}.price{margin-top:7px;font-weight:750;color:#45206b}.add{border:0;border-radius:11px;background:#f0e6fb;color:#532187;font-weight:800;padding:8px 12px;min-width:55px}.add:hover{background:#e5d4f7}.add.added{background:#e6f8d5;color:#37620d}.empty{background:#fff;border-radius:18px;padding:30px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+    .cartbar{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(850px,calc(100% - 32px));min-height:76px;background:#50158c;color:white;border-radius:21px 21px 0 0;box-shadow:0 -8px 35px #43206a25;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}.carttext{font-size:1.03rem}.carttext small{display:block;color:#e4d2f5;font-size:.76rem}.viewcart{border:0;border-radius:14px;padding:12px 21px;background:var(--lime);color:#18280b;font-weight:850;white-space:nowrap}.viewcart:hover{background:#91ef3d}.cart-pop{position:fixed;inset:0;z-index:10;background:#1a102b77;display:grid;place-items:center;padding:20px}.cart-modal{width:min(440px,100%);background:#fff;border-radius:22px;padding:23px;box-shadow:0 20px 80px #1a102b55}.cart-modal header{display:flex;justify-content:space-between;align-items:center}.cart-modal h2{margin:0;color:#35145b}.close{border:0;background:#f3edf8;border-radius:50%;width:35px;height:35px;font-size:1.2rem}.cart-lines{margin:16px 0;max-height:45vh;overflow:auto}.cart-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.cart-total{font-weight:800;display:flex;justify-content:space-between;padding-top:12px}.sample{color:#80758f;font-size:.76rem;margin:15px 2px 0}
+    @media(max-width:600px){main{padding:24px 14px 30px}.intro{align-items:center}.hint{display:none}.category{flex-basis:148px;min-height:190px;padding:16px 10px}.emoji{width:75px;height:75px;font-size:32px}.track{gap:12px}.section{margin-top:17px}.section h2{font-size:1.15rem}.items{grid-template-columns:1fr}.cartbar{width:100%;border-radius:17px 17px 0 0;padding:12px 15px;min-height:70px}.carttext{font-size:.92rem}.viewcart{padding:11px 15px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="topline"></div>
+  <main>
+    <div class="intro"><div><h1>Explore food categories</h1><p>Pick a category to see its dishes</p></div><div class="carousel-tools"><span class="hint">Auto-sliding · pause by hovering</span><button id="prev" type="button" aria-label="Previous categories">‹</button><button id="next" type="button" aria-label="Next categories">›</button></div></div>
+    <section class="carousel" aria-label="Food categories carousel"><div class="track" id="track" tabindex="0" aria-label="Scroll through food categories"></div></section>
+    <section class="section" aria-live="polite"><div><h2 id="heading">Choose a category</h2><p id="subheading">Select a card above to browse available dishes.</p></div><span class="badge" id="dishCount" hidden></span></section>
+    <section class="items" id="items" aria-live="polite"></section>
+    <p class="sample">Sample menu for demonstration. Dish names, prices and counts can be replaced with your restaurant’s menu.</p>
+  </main>
+  <aside class="cartbar" aria-label="Cart summary"><div class="carttext" id="cartSummary">0 items | Estimated total ₹0<small>Add a dish to get started</small></div><button class="viewcart" id="viewCart" type="button">View Cart</button></aside>
+  <div class="cart-pop" id="cartPopup" hidden><section class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartTitle"><header><h2 id="cartTitle">Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></header><div class="cart-lines" id="cartLines"></div><div class="cart-total"><span>Estimated total</span><span id="cartTotal">₹0</span></div></section></div>
+  <script>
+    const categories=[
+      {name:'Biryani',emoji:'🍛',count:13,items:[['Hyderabadi Chicken Biryani','🍗',180],['Veg Dum Biryani','🥘',150],['Paneer Biryani','🍚',165]]},
+      {name:'Kerala Meals',emoji:'🍽️',count:5,items:[['Kerala Sadya Meal','🍱',220],['Kerala Fish Curry Meal','🐟',240],['Veg Meals','🥗',160]]},
+      {name:'Chicken',emoji:'🍗',count:26,items:[['Chicken 65','🍗',180],['Butter Chicken','🍛',240],['Chicken Pepper Fry','🍖',210]]},
+      {name:'Beef',emoji:'🥩',count:2,items:[['Beef Roast','🍖',240],['Beef Pepper Fry','🥘',260]]},
+      {name:'Fish',emoji:'🐟',count:2,items:[['Fish Curry','🐟',190],['Crispy Fish Fry','🍤',210]]},
+      {name:'Rice & Noodles',emoji:'🍜',count:8,items:[['Veg Hakka Noodles','🍜',150],['Egg Fried Rice','🍚',160],['Schezwan Noodles','🥡',170]]},
+      {name:'Breads & Breakfast',emoji:'🥞',count:12,items:[['Butter Naan','🫓',45],['Masala Dosa','🥞',110],['Poori Masala','🍽️',100]]},
+      {name:'Pizza',emoji:'🍕',count:5,items:[['Margherita Pizza','🍕',220],['Farmhouse Pizza','🍕',290],['Cheese Corn Pizza','🧀',250]]},
+      {name:'Burgers & Sandwiches',emoji:'🍔',count:9,items:[['Classic Veg Burger','🍔',140],['Chicken Burger','🍔',175],['Grilled Club Sandwich','🥪',160]]},
+      {name:'Momos',emoji:'🥟',count:5,items:[['Steamed Veg Momos','🥟',120],['Chicken Momos','🥟',150],['Tandoori Momos','🥟',170]]},
+      {name:'Snacks',emoji:'🍟',count:12,items:[['French Fries','🍟',90],['Onion Pakoda','🧅',80],['Samosa (2 pcs)','🥟',50]]},
+      {name:'Cakes & Desserts',emoji:'🍰',count:26,items:[['Chocolate Cake','🍰',130],['Gulab Jamun','🍡',70],['Brownie with Ice Cream','🍨',160]]},
+      {name:'Juices & Shakes',emoji:'🥤',count:15,items:[['Mango Shake','🥭',120],['Fresh Lime Soda','🍋',80],['Chocolate Milkshake','🥤',145]]},
+      {name:'Tea & Coffee',emoji:'☕',count:10,items:[['Masala Chai','🍵',35],['Filter Coffee','☕',50],['Cappuccino','☕',110]]},
+      {name:'Pasta & More',emoji:'🍝',count:3,items:[['Creamy Alfredo Pasta','🍝',190],['Arrabbiata Pasta','🍝',175],['Mac and Cheese','🧀',180]]}
+    ];
+    const track=document.querySelector('#track'), itemsRoot=document.querySelector('#items'), cart=new Map();let selected=null,hovering=false,scrollTimer;
+    const rupees=n=>'₹'+n;
+    categories.forEach((c,i)=>{const b=document.createElement('button');b.className='category';b.type='button';b.dataset.index=i;b.setAttribute('aria-pressed','false');b.innerHTML=`<span class="emoji" aria-hidden="true">${c.emoji}</span><strong>${c.name}</strong><small>${c.count} dishes</small><span class="selected"></span>`;b.addEventListener('click',()=>selectCategory(i));track.append(b)});
+    function selectCategory(i){selected=i;[...track.children].forEach((b,n)=>{b.setAttribute('aria-pressed',String(n===i));b.querySelector('.selected').textContent=n===i?'Selected':''});const c=categories[i];document.querySelector('#heading').textContent=c.name;document.querySelector('#subheading').textContent='Sample dishes in this category';document.querySelector('#dishCount').textContent=`${c.count} dishes`;document.querySelector('#dishCount').hidden=false;itemsRoot.innerHTML=c.items.map(([name,emoji,price],n)=>{const id=i+'-'+n;return `<article class="dish"><span class="dish-icon" aria-hidden="true">${emoji}</span><div class="dish-info"><h3>${name}</h3><p>Freshly prepared · Sample menu item</p><div class="price">${rupees(price)}</div></div><button class="add" type="button" data-id="${id}" aria-label="Add ${name} to cart">${cart.has(id)?'+'+cart.get(id).qty:'ADD'}</button></article>`}).join('')}
+    itemsRoot.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const [ci,ii]=b.dataset.id.split('-').map(Number),[name,,price]=categories[ci].items[ii],entry=cart.get(b.dataset.id)||{name,price,qty:0};entry.qty++;cart.set(b.dataset.id,entry);b.textContent='+'+entry.qty;b.classList.add('added');updateCart()});
+    function updateCart(){let count=0,total=0;cart.forEach(x=>{count+=x.qty;total+=x.price*x.qty});document.querySelector('#cartSummary').innerHTML=`${count} item${count===1?'':'s'} | Estimated total ${rupees(total)}<small>${count?'Sample prices; final total may vary':'Add a dish to get started'}</small>`;document.querySelector('#cartLines').innerHTML=cart.size?[...cart.values()].map(x=>`<div class="cart-line"><span>${x.name} × ${x.qty}</span><strong>${rupees(x.price*x.qty)}</strong></div>`).join(''):'<p class="empty">Your cart is empty. Add a dish to begin.</p>';document.querySelector('#cartTotal').textContent=rupees(total)}
+    const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;track.addEventListener('mouseenter',()=>hovering=true);track.addEventListener('mouseleave',()=>hovering=false);track.addEventListener('focusin',()=>hovering=true);track.addEventListener('focusout',e=>{if(!track.contains(e.relatedTarget))hovering=false});
+    function moveCarousel(dir){const first=track.querySelector('.category');if(!first)return;track.scrollBy({left:dir*(first.getBoundingClientRect().width+17),behavior:reduceMotion?'auto':'smooth'});if(dir>0&&track.scrollLeft+track.clientWidth>=track.scrollWidth-5){clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>track.scrollTo({left:0,behavior:reduceMotion?'auto':'smooth'}),500)}}
+    document.querySelector('#next').onclick=()=>moveCarousel(1);document.querySelector('#prev').onclick=()=>{if(track.scrollLeft<5)track.scrollTo({left:track.scrollWidth,behavior:reduceMotion?'auto':'smooth'});else moveCarousel(-1)};
+    setInterval(()=>{if(!hovering&&!reduceMotion)moveCarousel(1)},3200);
+    const popup=document.querySelector('#cartPopup');document.querySelector('#viewCart').onclick=()=>popup.hidden=false;document.querySelector('#closeCart').onclick=()=>popup.hidden=true;popup.addEventListener('click',e=>{if(e.target===popup)popup.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')popup.hidden=true});
+  </script>
+</body>
+</html>

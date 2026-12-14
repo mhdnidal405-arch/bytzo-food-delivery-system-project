@@ -1,0 +1,35 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+.bz-cust-scope,
+.bz-order-scope,
+.bz-portal-scope {
+  box-sizing: border-box;
+}
+
+.bz-global-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: #1b1530;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 99px;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 10060;
+  box-shadow: 0 12px 30px rgba(20, 10, 45, 0.35);
+}
+
+.bz-global-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
