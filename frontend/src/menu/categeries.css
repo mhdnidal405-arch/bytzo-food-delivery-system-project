@@ -1,4 +1,4 @@
-/* BYTZO Categories page: complete stylesheet (shared theme + categories). Use with <body class="page-categories"> */
+/* BYTZO Categories page: complete stylesheet */
 /* BYTZO shared theme: purple, white and lime (matches the Order & Payment design) */
 :root{
   --p:#6a2cd8; --pd:#4a148c; --pl:#f1e9ff; --p2:#7c3aed;
@@ -19,23 +19,29 @@ h1,h2,h3,h4{margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .mute{color:var(--mute)} small{font-size:.82rem}
 
-/* ---------- header ---------- */
-.site-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+/* ---------- header (dark purple theme) ---------- */
+.site-header{background:linear-gradient(95deg,#42217f 0%,#2b1558 52%,#29352e 100%);border-bottom:3px solid #8b5cf6;position:sticky;top:0;z-index:20;box-shadow:0 8px 24px rgba(30,10,70,.35)}
 .hbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;max-width:1180px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
-.brand img{height:42px;border-radius:12px;display:block}
-.pill{font-size:.72rem;font-weight:700;letter-spacing:.04em;border-radius:20px;padding:5px 11px;white-space:nowrap}
-.pill.purple{background:var(--pl);color:var(--p);border:1px solid #d9c6fa}
+.brand img{height:46px;border-radius:14px;display:block;border:1.5px solid rgba(255,255,255,.35)}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.04em;border-radius:20px;padding:6px 13px;white-space:nowrap}
+.pill.purple{background:rgba(255,255,255,.12);color:#e2d4ff;border:1px solid rgba(255,255,255,.25)}
 .pill.green{background:var(--limel);color:var(--limed);border:1px solid #cdeba6}
 .pill.green::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#58c322;margin-right:6px}
 .nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-.nav a{text-decoration:none;color:#554f6e;padding:9px 14px;border-radius:20px;font-weight:500;font-size:.92rem;white-space:nowrap}
-.nav a:hover{background:var(--pl)}
-.nav a.active{background:var(--p);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(106,44,216,.35)}
+.nav a{text-decoration:none;color:#ddd1f7;padding:10px 16px;border-radius:22px;font-weight:500;font-size:.92rem;white-space:nowrap;transition:background .15s,color .15s}
+.nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav a.active{background:linear-gradient(135deg,#7c3aed,#6a2cd8);color:#fff;font-weight:600;box-shadow:0 0 22px rgba(139,92,246,.65)}
 .hright{display:flex;align-items:center;gap:10px;width:100%;padding-top:2px}
-.userchip{white-space:nowrap;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:4px 14px 4px 5px;font-size:.88rem;text-decoration:none;color:var(--ink)}
-.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6a2cd8,#86e02c);color:#fff;font-size:.7rem;font-weight:700;display:grid;place-items:center}
-.cartlink{white-space:nowrap;margin-left:auto;text-decoration:none;background:var(--p);color:#fff;border-radius:22px;padding:8px 16px;font-weight:600;font-size:.9rem}
+.userchip{white-space:nowrap;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:30px;padding:5px 16px 5px 6px;font-size:.88rem;text-decoration:none;color:#fff}
+.userchip .mute{color:#cbbcf0}
+a.userchip{padding:9px 18px}
+a.userchip:hover{background:rgba(255,255,255,.16)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6a2cd8,#2fb7a0);color:#fff;font-size:.7rem;font-weight:700;display:grid;place-items:center}
+.logoutbtn{background:rgba(198,40,40,.14);border:1px solid #d96a6a;color:#ffd9d9;border-radius:10px;padding:9px 16px;font-weight:600;font-size:.88rem}
+.logoutbtn:hover{background:rgba(198,40,40,.3)}
+.cartlink{white-space:nowrap;margin-left:auto;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:22px;padding:8px 16px;font-weight:600;font-size:.9rem}
+.cartlink:hover{background:#7c3aed}
 .cartlink b{background:var(--lime);color:#173300;border-radius:12px;padding:1px 8px;margin-left:4px}
 .linkbtn{background:none;border:0;color:var(--p);font-weight:600;padding:4px 6px}
 
@@ -183,12 +189,82 @@ dialog::backdrop{background:rgba(23,19,43,.6)}
 
 @media(max-width:900px){.cols{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}}
 @media(max-width:600px){
+  .hright{flex-wrap:wrap;gap:8px}a.userchip{padding:8px 12px}.cartlink{padding:8px 13px}
   .hero{padding:22px 18px}.hero h1{font-size:1.5rem}
   .two,.addrs,.paychoices{grid-template-columns:1fr}
   .items{grid-template-columns:1fr;padding:2px 14px}
   .banner img{width:84px;height:84px}
   .steps{grid-template-columns:1fr}
 }
+
+/* =====================================================================
+   MOTION + ROUNDED FEEL (added). Colors and branding are unchanged.
+   ===================================================================== */
+body{overflow-x:clip}
+
+/* rounder shapes */
+.panel{border-radius:26px}
+.hero{border-radius:28px}
+.shopcard{border-radius:24px}
+.items{border-radius:24px}
+.banner{border-radius:26px}.banner img{border-radius:18px}
+.stat{border-radius:22px}
+.step{border-radius:22px}
+.empty{border-radius:26px}
+.oitem{border-radius:20px}
+.cline,.shopchip,.note,.demo{border-radius:16px}
+.addr,.ocard{border-radius:18px}
+.thumb img{border-radius:18px}
+.btn,.btn.sm,.logoutbtn,#cartbar a{border-radius:999px}
+.btn{padding:11px 22px}
+.add,.qty{border-radius:999px}.add{padding:6px 26px}
+.tabs button{border-radius:999px}
+.field input,.field select,.field textarea,.input{border-radius:14px}
+dialog{border-radius:26px}
+#cartbar{border-radius:20px}
+
+/* gentle hover / press feedback */
+.btn,.add,.chip,.nav a,.tabs button,.addr,.ocard,.logoutbtn,.cartlink,.userchip{transition:transform .16s ease,background .16s ease,box-shadow .16s ease,color .16s ease,border-color .16s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active,.add:active,.chip:active,.tabs button:active,.addr:active,.logoutbtn:active{transform:scale(.97)}
+.shopcard{transition:transform .2s ease,box-shadow .2s ease}
+.shopcard:hover{box-shadow:0 14px 32px rgba(74,20,140,.2)}
+
+/* slide-in when a page opens, slide-out when leaving */
+@keyframes pageIn{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}
+@keyframes pageOut{to{opacity:0;transform:translate3d(-18px,0,0)}}
+main{animation:pageIn .38s cubic-bezier(.22,1,.36,1) backwards}
+html.leaving main{animation:pageOut .17s ease-in forwards}
+
+/* sections slide up as they appear (classes are added by common.js) */
+.rv{opacity:0;transform:translate3d(0,16px,0)}
+.rv.in{opacity:1;transform:none;transition:opacity .38s ease,transform .4s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i,0)*45ms)}
+
+/* dialogs, toast, cart bar */
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+dialog[open]{animation:dlgIn .22s cubic-bezier(.22,1,.36,1)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+#toast{animation:toastIn .25s ease}
+@keyframes barIn{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+#cartbar{animation:barIn .3s cubic-bezier(.22,1,.36,1)}
+
+@media(max-width:600px){
+  @keyframes pageIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+  .hero{border-radius:24px}
+  .panel{border-radius:22px;padding:18px}
+}
+
+/* respect reduced-motion settings */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+
+/* each dish is its own card */
+.items{background:none;box-shadow:none;border-radius:0;gap:16px}
+.item{background:#fff;border:1px solid #f0eafa;border-radius:22px;padding:16px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+.item:hover{box-shadow:0 12px 28px rgba(74,20,140,.18);transform:translateY(-3px)}
+@media(max-width:600px){.items{gap:12px}.item{padding:14px;border-radius:20px}}
 
 /* Categories page. Loaded after style.css. Only affects pages with <body class="page-categories"> */
 .page-categories{background:linear-gradient(135deg,#f6f0ff 0%,#efe4ff 45%,#fbeaf7 100%) fixed}
