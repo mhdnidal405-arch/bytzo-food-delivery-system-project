@@ -162,6 +162,9 @@
 
     $('itemCountBadge').textContent = `${totalCount} ${totalCount === 1 ? 'item' : 'items'}`;
     $('stepCartSummary').textContent = `${totalCount} ${totalCount === 1 ? 'item' : 'items'} selected`;
+    if ($('navCartCount')) {
+      $('navCartCount').textContent = totalCount;
+    }
 
     if (state.cart.length === 0) {
       cartListEl.innerHTML = `
@@ -224,6 +227,23 @@
     payBtn.innerHTML = `<span>${actionText}</span>`;
   }
 
+  function syncNavIndicator(animate) {
+    const nav = $('bytzoNav');
+    const ind = $('navInd');
+    if (!nav || !ind) return;
+    const activeEl = nav.querySelector('.nav-pill.active');
+    if (!activeEl) {
+      ind.style.opacity = '0';
+      return;
+    }
+    nav.classList.add('has-ind');
+    ind.style.opacity = '1';
+    ind.classList.toggle('ready', Boolean(animate));
+    ind.style.width = `${activeEl.offsetWidth}px`;
+    ind.style.height = `${activeEl.offsetHeight}px`;
+    ind.style.transform = `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`;
+  }
+
   function switchView(targetView) {
     state.view = targetView;
     const isCheckout = targetView === 'checkout';
@@ -235,6 +255,7 @@
     $('tabTrackingView').classList.toggle('active', !isCheckout);
     $('navCheckoutBtn').classList.toggle('active', isCheckout);
     $('navTrackingBtn').classList.toggle('active', !isCheckout);
+    syncNavIndicator(true);
 
     if (!isCheckout) {
       $('stepCard2').classList.remove('active');
@@ -614,12 +635,42 @@
         $('customerEmail').value = 'aarav.rao@bytzo.demo';
       } else {
         $('customerAvatar').textContent = 'G';
-        $('customerChipLabel').textContent = 'Guest Checkout';
+        $('customerChipLabel').textContent = 'Sign in / Register';
         $('accountStatusBadge').textContent = 'Guest Mode';
         $('customerName').value = '';
         $('customerEmail').value = '';
       }
     });
+
+    // Navbar Cart Shortcut
+    if ($('navCartBtn')) {
+      $('navCartBtn').addEventListener('click', () => {
+        switchView('checkout');
+        const cartEl = $('cartList');
+        if (cartEl) {
+          cartEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+
+    // Navbar Search Bar
+    if ($('navSearchForm')) {
+      $('navSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = ($('navSearchInput')?.value || '').trim();
+        if (!q) return;
+        const match = Object.values(ADDON_CATALOG).find((a) =>
+          a.name.toLowerCase().includes(q.toLowerCase())
+        );
+        if (match) {
+          switchView('checkout');
+          const addonBtn = document.querySelector(`[data-addon-id="${match.id}"]`);
+          if (addonBtn) addonBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        alert(`Searching Bytzo restaurants and dishes for "${q}" is available on the Restaurants & Categories pages.`);
+      });
+    }
 
     // Top Nav Placeholder Portals
     document.querySelectorAll('[data-portal-msg]').forEach((btn) => {
@@ -635,4 +686,6 @@
   // Init
   initEvents();
   renderCart();
+  syncNavIndicator(false);
+  window.addEventListener('resize', () => syncNavIndicator(false));
 })();

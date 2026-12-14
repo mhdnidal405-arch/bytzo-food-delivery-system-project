@@ -12,7 +12,7 @@ export default function CategoriesPage() {
 
   const initialCat = searchParams.get('c') || 'ALL'
   const [selectedCat, setSelectedCat] = useState(initialCat)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(() => searchParams.get('q') || '')
   const [dietFilter, setDietFilter] = useState('all') // 'all' | 'veg' | 'nonveg'
   const [under100, setUnder100] = useState(false)
   const [sortPrice, setSortPrice] = useState(false)
@@ -20,7 +20,9 @@ export default function CategoriesPage() {
 
   useEffect(() => {
     const paramCat = searchParams.get('c') || 'ALL'
+    const paramQ = searchParams.get('q') || ''
     setSelectedCat(paramCat)
+    if (paramQ) setQuery(paramQ)
   }, [searchParams])
 
   const selectCategory = (catName) => {
