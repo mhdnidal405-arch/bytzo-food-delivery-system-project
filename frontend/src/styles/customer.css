@@ -522,6 +522,11 @@
 .bz-cust-scope .res-head {display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bz-cust-scope .res-head small {color:var(--mute)}
 
+/* each dish is its own card on Categories */
+.bz-cust-scope .page-categories .items {background:none;box-shadow:none;border-radius:0;padding:0;gap:16px}
+.bz-cust-scope .page-categories .item {background:#fff;border:1px solid #f0eafa;border-radius:22px;padding:16px;box-shadow:var(--shadow);transition:transform .18s ease,box-shadow .18s ease}
+.bz-cust-scope .page-categories .item:hover {box-shadow:0 12px 28px rgba(74,20,140,.18);transform:translateY(-3px)}
+
 @media(max-width:900px) {.bz-cust-scope .cat-card {width:156px}.bz-cust-scope .car-arrow.prev {left:0}.bz-cust-scope .car-arrow.next {right:0}}
 @media(max-width:600px) {
   .bz-cust-scope .page-categories .hero h1 {font-size:1.5rem}
@@ -531,5 +536,8 @@
   .bz-cust-scope .cat-card .cc-count {font-size:.7rem;margin-bottom:10px}
   .bz-cust-scope .car-arrow {width:36px;height:36px;font-size:1.4rem}
   .bz-cust-scope .cat-carousel {margin:6px -2px 0}
+  .bz-cust-scope .page-categories .items {gap:12px;padding:0}
+  .bz-cust-scope .page-categories .item {padding:14px;border-radius:20px}
 }
+@media(prefers-reduced-motion:reduce) {.bz-cust-scope .cat-card, .bz-cust-scope .cat-card img, .bz-cust-scope .page-categories .item {transition:none}.bz-cust-scope .cat-card:hover, .bz-cust-scope .page-categories .item:hover {transform:none}}
 @media(prefers-reduced-motion:reduce) {.bz-cust-scope .cat-card, .bz-cust-scope .cat-card img {transition:none}.bz-cust-scope .cat-card:hover {transform:none}.bz-cust-scope .site-header::before, .bz-cust-scope .site-header::after, .bz-cust-scope .bytzo-logo-badge, .bz-cust-scope .pulse-dot, .bz-cust-scope .nav-ind, .bz-cust-scope .nav a.active {animation:none!important}}
