@@ -2,8 +2,12 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useBtz } from '../context/BtzContext'
 
 export default function ProtectedRoute({ allowedRoles, children }) {
-  const { user } = useBtz()
+  const { user, authLoading } = useBtz()
   const location = useLocation()
+
+  if (authLoading) {
+    return null
+  }
 
   if (!user) {
     const hash = allowedRoles?.includes('admin')

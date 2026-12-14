@@ -52,6 +52,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
     activeOrderId,
     setActiveOrderId,
     placeOrder,
+    refreshAll,
     fees,
     methods,
     riders,
@@ -262,7 +263,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
     }
   }
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     setCheckoutError('')
     if (cart.length === 0) {
       setCheckoutError('Your cart is empty. Add dishes or load the sample cart first.')
@@ -322,46 +323,48 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
     }
 
     setProcessingPay(true)
-    setTimeout(() => {
-      const payLabel =
-        paymentTab === 'card'
-          ? 'Card'
-          : paymentTab === 'wallet'
-            ? walletChoice === 'upi'
-              ? 'UPI'
-              : 'Wallets'
-            : 'Cash on Delivery'
-
-      const methodLabel =
-        paymentTab === 'card'
-          ? `Visa / Card •••• ${cardNumber.replace(/\D/g, '').slice(-4) || '4242'}`
-          : paymentTab === 'wallet'
-            ? `${walletChoice.toUpperCase()} (${walletHandle})`
-            : `Cash on Delivery (${codNote})`
-
-      const totalQty = cart.reduce((s, i) => s + i.qty, 0)
-      const created = placeOrder({
+    try {
+      const created = await placeOrder({
         cust: customerName.trim(),
         custEmail: user?.email || '',
         custPhone: customerPhone.trim(),
         address: streetAddress.trim(),
-        rest: restaurantTitle,
-        items: totalQty,
-        lines: cart.map((i) => `${i.name} ×${i.qty}`).join(', '),
-        lineItems: cart.map((i) => ({ ...i })),
-        total: grandTotal,
-        pay: payLabel,
-        methodLabel,
-        paymentBadge:
-          paymentTab === 'cod' ? 'COD CONFIRMED (TEST MODE)' : 'PAID (TEST MODE)',
+        deliveryInstructions: deliveryInstructions.trim(),
+        deliverySpeed,
+        promoCode: appliedPromo,
+        tip: effectiveTip,
+        paymentTab,
+        walletChoice,
+        walletHandle: walletHandle.trim(),
+        codNote,
+        cardNumber: paymentTab === 'card' ? cardNumber : undefined,
+        lineItems: cart.map((i) => ({
+          itemId: i.id,
+          id: i.id,
+          name: i.name,
+          qty: i.qty,
+          rest: i.rest,
+        })),
       })
 
-      setProcessingPay(false)
       clearCart()
       setModalOpen(true)
       showToast(`Order ${created.id} placed!`)
-    }, 650)
+    } catch (err) {
+      setCheckoutError(err.message || 'Unable to place order. Please try again.')
+      showToast(err.message || 'Order failed')
+    } finally {
+      setProcessingPay(false)
+    }
   }
+
+  useEffect(() => {
+    if (mode !== 'tracking') return
+    const id = setInterval(() => {
+      refreshAll()
+    }, 10000)
+    return () => clearInterval(id)
+  }, [mode, refreshAll])
 
   // Active order for Live Tracking tab
   const trackedOrder = useMemo(() => {
@@ -1245,7 +1248,10 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                         <button
                           type="button"
                           className="btn-secondary"
-                          onClick={() => setSimStageOverride(null)}
+                          onClick={() => {
+                            setSimStageOverride(null)
+                            refreshAll()
+                          }}
                         >
                           Sync with Live Kitchen State
                         </button>
