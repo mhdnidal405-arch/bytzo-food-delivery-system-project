@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './payment.css'
 
 const ADDON_CATALOG = {
@@ -162,6 +162,34 @@ function BytzoLogo() {
 export default function PaymentOrderPage() {
   const [signedIn, setSignedIn] = useState(true)
   const [view, setView] = useState('checkout')
+  const [navQuery, setNavQuery] = useState('')
+  const navRef = useRef(null)
+  const indRef = useRef(null)
+  const indPlacedRef = useRef(false)
+
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const ind = indRef.current
+    if (!nav || !ind) return
+    const place = (animate) => {
+      const activeEl = nav.querySelector('.nav-pill.active')
+      if (!activeEl) {
+        ind.style.opacity = '0'
+        return
+      }
+      nav.classList.add('has-ind')
+      ind.style.opacity = '1'
+      ind.classList.toggle('ready', Boolean(animate))
+      ind.style.width = `${activeEl.offsetWidth}px`
+      ind.style.height = `${activeEl.offsetHeight}px`
+      ind.style.transform = `translate3d(${activeEl.offsetLeft}px, ${activeEl.offsetTop}px, 0)`
+    }
+    place(indPlacedRef.current)
+    indPlacedRef.current = true
+    const onResize = () => place(false)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [view])
   const [addressKey, setAddressKey] = useState('home')
   const [customerName, setCustomerName] = useState('Aarav Rao')
   const [customerPhone, setCustomerPhone] = useState('+1 (555) 284-9031')
@@ -398,45 +426,46 @@ export default function PaymentOrderPage() {
     <>
       <header className="bytzo-header">
         <div className="bytzo-header-inner">
-          <a href="#top" className="bytzo-brand" aria-label="bytzo home">
-            <BytzoLogo />
-            <span className="bytzo-brand-tag">Food Delivery</span>
-          </a>
+          <div className="bytzo-header-bar">
+            <div className="bytzo-brand-group">
+              <a href="#top" className="bytzo-brand" aria-label="bytzo home">
+                <BytzoLogo />
+              </a>
+              <div className="test-mode-pill" title="Simulated payment gateway for safe testing">
+                <span className="pulse-dot" />
+                TEST MODE
+              </div>
+            </div>
 
-          <nav className="bytzo-nav" aria-label="Platform sections">
-            <button type="button" className="nav-pill" onClick={() => notifyPortal('Restaurants')}>
-              Restaurants
-            </button>
-            <button type="button" className="nav-pill" onClick={() => notifyPortal('Categories')}>
-              Categories
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${view === 'checkout' ? 'active' : ''}`}
-              onClick={() => setView('checkout')}
-            >
-              Order &amp; Payment
-            </button>
-            <button
-              type="button"
-              className={`nav-pill ${view === 'tracking' ? 'active' : ''}`}
-              onClick={() => setView('tracking')}
-            >
-              Order Tracking
-            </button>
-            <button type="button" className="nav-pill" onClick={() => notifyPortal('Owner Dashboard')}>
-              Owner Portal
-            </button>
-            <button type="button" className="nav-pill" onClick={() => notifyPortal('Admin Dashboard')}>
-              Admin
-            </button>
-          </nav>
+            <nav className="bytzo-nav" ref={navRef} aria-label="Platform sections">
+              <span className="nav-ind" ref={indRef} aria-hidden="true" />
+              <button type="button" className="nav-pill" onClick={() => notifyPortal('Restaurants')}>
+                Restaurants
+              </button>
+              <button type="button" className="nav-pill" onClick={() => notifyPortal('Categories')}>
+                Categories
+              </button>
+              <button
+                type="button"
+                className={`nav-pill ${view === 'checkout' ? 'active' : ''}`}
+                onClick={() => setView('checkout')}
+              >
+                Order &amp; Payment
+              </button>
+              <button
+                type="button"
+                className={`nav-pill ${view === 'tracking' ? 'active' : ''}`}
+                onClick={() => setView('tracking')}
+              >
+                Order Tracking
+              </button>
+              <button type="button" className="nav-pill" onClick={() => notifyPortal('My Orders')}>
+                My Orders
+              </button>
+            </nav>
+          </div>
 
           <div className="header-actions">
-            <div className="test-mode-pill" title="Simulated payment gateway for safe testing">
-              <span className="pulse-dot" />
-              TEST MODE
-            </div>
             <button
               type="button"
               className="customer-chip"
@@ -444,7 +473,52 @@ export default function PaymentOrderPage() {
               title="Switch customer account state"
             >
               <span className="customer-avatar">{signedIn ? 'AR' : 'G'}</span>
-              <span>{signedIn ? 'Aarav (Signed in)' : 'Guest Checkout'}</span>
+              <span>{signedIn ? 'Aarav (Signed in)' : 'Sign in / Register'}</span>
+            </button>
+
+            <form
+              className="header-search"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!navQuery.trim()) return
+                notifyPortal(`Search for "${navQuery.trim()}"`)
+              }}
+            >
+              <svg
+                className="header-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                type="search"
+                className="header-search-input"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder="Search restaurants or dishes..."
+                aria-label="Search restaurants or dishes"
+              />
+              <button type="submit" className="header-search-btn">
+                Search
+              </button>
+            </form>
+
+            <button
+              type="button"
+              className="header-cart-btn"
+              onClick={() => setView('checkout')}
+              title="Jump to shopping cart"
+            >
+              <span>Cart</span>
+              <span className="header-cart-count">{totalCount}</span>
             </button>
           </div>
         </div>
