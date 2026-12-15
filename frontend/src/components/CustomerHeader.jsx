@@ -12,14 +12,12 @@ export default function CustomerHeader({ active }) {
   const navRef = useRef(null)
   const indRef = useRef(null)
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setLoggingOut(true)
-    setTimeout(() => {
-      logout()
-      setLoggingOut(false)
-      showToast('Logged out')
-      navigate('/')
-    }, 600)
+    await logout()
+    setLoggingOut(false)
+    showToast('Logged out')
+    navigate('/')
   }
 
   const handleSearchSubmit = (e) => {

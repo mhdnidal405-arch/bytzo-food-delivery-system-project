@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CustomerHeader from '../../components/CustomerHeader'
 import { useBtz } from '../../context/BtzContext'
@@ -14,8 +14,12 @@ const STATUS_TAG_CLASS = {
 }
 
 export function CustomerOrdersPage() {
-  const { user, orders, riders, setActiveOrderId } = useBtz()
+  const { user, orders, riders, setActiveOrderId, refreshAll } = useBtz()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    refreshAll()
+  }, [refreshAll])
 
   const customerOrders = useMemo(() => {
     if (!user || user.role !== 'customer') return orders
@@ -223,8 +227,8 @@ export function CustomerProfilePage() {
               <button
                 type="button"
                 className="btn red"
-                onClick={() => {
-                  logout()
+                onClick={async () => {
+                  await logout()
                   showToast('Signed out')
                   navigate('/login')
                 }}

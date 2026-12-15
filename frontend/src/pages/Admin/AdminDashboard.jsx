@@ -716,6 +716,19 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   }))
   const [refundTarget, setRefundTarget] = useState(null)
 
+  const effectiveMenuFormRest = menuFormRest || restaurants[0]?.name || ''
+  const effectiveMenuFormCat = menuFormCat || categories[0]?.name || 'Biryani'
+  const effectiveSelRider = selRider || riders[0]?.id || ''
+
+  useEffect(() => {
+    setFeeForm({
+      delivery: fees.delivery,
+      gst: fees.gst,
+      min: fees.min,
+      cod: fees.cod,
+    })
+  }, [fees])
+
   const navRef = useRef(null)
   const indRef = useRef(null)
 
@@ -765,15 +778,13 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
     if (TAB_ROUTES[nextTab]) navigate(TAB_ROUTES[nextTab])
   }
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     setLogoutModalOpen(false)
     setLoggingOut(true)
-    setTimeout(() => {
-      logout()
-      setLoggingOut(false)
-      showToast('You have been logged out.')
-      navigate('/login#admin', { replace: true })
-    }, 900)
+    await logout()
+    setLoggingOut(false)
+    showToast('You have been logged out.')
+    navigate('/login#admin', { replace: true })
   }
 
   // Stats
@@ -885,7 +896,7 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   const registeredCustomers = useMemo(() => getRegisteredCustomers(), [getRegisteredCustomers])
 
   const activeSelRider =
-    riders.find((r) => r.id === selRider) ||
+    riders.find((r) => r.id === effectiveSelRider) ||
     riders[0] || { id: '', name: 'No rider selected', status: 'available' }
 
   const freeOrdersForAssign = useMemo(
@@ -1742,7 +1753,7 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   <label>
                     Restaurant
                     <select
-                      value={menuFormRest || restaurants[0]?.name || ''}
+                      value={effectiveMenuFormRest}
                       onChange={(e) => setMenuFormRest(e.target.value)}
                     >
                       {restaurants.map((r) => (
@@ -1755,7 +1766,7 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   <label>
                     Category
                     <select
-                      value={menuFormCat}
+                      value={effectiveMenuFormCat}
                       onChange={(e) => setMenuFormCat(e.target.value)}
                     >
                       {categories.map((c) => (
@@ -1814,11 +1825,11 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       return
                     }
                     addMenuItem({
-                      restName: menuFormRest || restaurants[0]?.name,
+                      restName: effectiveMenuFormRest,
                       name: menuFormName.trim(),
                       desc: menuFormDesc.trim(),
                       price: p,
-                      category: menuFormCat,
+                      category: effectiveMenuFormCat,
                       diet: menuFormDiet,
                     })
                     setMenuFormName('')

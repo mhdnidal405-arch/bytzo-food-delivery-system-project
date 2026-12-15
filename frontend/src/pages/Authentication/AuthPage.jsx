@@ -479,7 +479,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
         return
       }
 
-      const duplicateErr = checkCustomerExists(email, phone)
+      const duplicateErr = await checkCustomerExists(email, phone)
       if (duplicateErr) {
         triggerError(duplicateErr)
         return
@@ -499,7 +499,6 @@ export default function AuthPage({ defaultMode = 'login' }) {
     }
 
     setBusy(true)
-    await new Promise((r) => setTimeout(r, 450))
     const res = await login(role, lu, lp)
     setBusy(false)
 
@@ -522,14 +521,18 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
   const completeRegistration = async (payload) => {
     setBusy(true)
-    await new Promise((r) => setTimeout(r, 500))
-    const createdUser = await registerCustomer(payload)
-    setBusy(false)
-    setRn('')
-    setRe('')
-    setRph('')
-    setRpw('')
-    finishSuccess(createdUser, 'register')
+    try {
+      const createdUser = await registerCustomer(payload)
+      setRn('')
+      setRe('')
+      setRph('')
+      setRpw('')
+      finishSuccess(createdUser, 'register')
+    } catch (regErr) {
+      triggerError(regErr.message || 'Could not create account.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   const hero = HERO_COPY[role]

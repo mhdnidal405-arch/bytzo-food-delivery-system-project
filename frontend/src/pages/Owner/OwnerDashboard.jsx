@@ -100,7 +100,8 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
   const [newName, setNewName] = useState('')
   const [newPrice, setNewPrice] = useState('')
   const [newQty, setNewQty] = useState('')
-  const [newCat, setNewCat] = useState(categories[0]?.name || 'Biryani')
+  const [newCat, setNewCat] = useState('')
+  const effectiveNewCat = newCat || categories[0]?.name || 'Biryani'
 
   // Local qty draft edits for existing inventory cards
   const [qtyDrafts, setQtyDrafts] = useState({})
@@ -141,15 +142,13 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
     if (OWNER_TAB_ROUTES[nextTab]) navigate(OWNER_TAB_ROUTES[nextTab])
   }
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     setLogoutModalOpen(false)
     setLoggingOut(true)
-    setTimeout(() => {
-      logout()
-      setLoggingOut(false)
-      showToast('You have been logged out.')
-      navigate('/login#owner', { replace: true })
-    }, 900)
+    await logout()
+    setLoggingOut(false)
+    showToast('You have been logged out.')
+    navigate('/login#owner', { replace: true })
   }
 
   const currentRestaurant = useMemo(
@@ -497,7 +496,7 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
                   <select
                     className="in"
                     style={{ flex: '1 1 140px' }}
-                    value={newCat}
+                    value={effectiveNewCat}
                     onChange={(e) => setNewCat(e.target.value)}
                   >
                     {categories.map((c) => (
@@ -540,7 +539,7 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
                         name: newName.trim(),
                         price: p,
                         qty: q,
-                        category: newCat,
+                        category: effectiveNewCat,
                       })
                       setNewName('')
                       setNewPrice('')
