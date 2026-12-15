@@ -23,7 +23,11 @@ let ownerBAgent
 let customerAgent
 
 before(async () => {
-  mongod = await MongoMemoryServer.create()
+  mongod = await MongoMemoryServer.create({
+    instance: {
+      launchTimeout: 60000,
+    },
+  })
   const uri = mongod.getUri()
   await mongoose.connect(uri)
 
