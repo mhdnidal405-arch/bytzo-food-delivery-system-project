@@ -1,0 +1,948 @@
+/* Scoped stylesheet migrated from frontend/src/homepage.html (navbar excluded) */
+/* BYTZO THEME: Purple (#6a2cd8 / #4a148c), Dark Indigo (#18142e / #21143f), Lime (#86e02c / #8ee02e), Crisp White */
+
+.bz-home-scope {
+  --p: #6a2cd8;
+  --pd: #4a148c;
+  --pl: #f1e9ff;
+  --p2: #7c3aed;
+  --lime: #86e02c;
+  --lime2: #8ee02e;
+  --limed: #4d8f0a;
+  --limel: #ecfbd9;
+  --ink: #17132b;
+  --mute: #6b6585;
+  --line: #e8e0f5;
+  --red: #c62828;
+  --redl: #fdeaea;
+  --shadow: 0 8px 28px rgba(74, 20, 140, 0.11);
+
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", "Inter", "Poppins", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  background: linear-gradient(135deg, #eefbe0 0%, #f7f3ff 38%, #efe6ff 100%) fixed;
+  overflow-x: hidden;
+}
+
+.bz-home-scope,
+.bz-home-scope * {
+  box-sizing: border-box;
+}
+
+.bz-home-scope a {
+  color: inherit;
+}
+
+.bz-home-scope button,
+.bz-home-scope input,
+.bz-home-scope select {
+  font: inherit;
+  color: inherit;
+}
+
+.bz-home-scope button {
+  cursor: pointer;
+}
+
+.bz-home-scope h1,
+.bz-home-scope h2,
+.bz-home-scope h3,
+.bz-home-scope h4,
+.bz-home-scope p {
+  margin: 0;
+}
+
+.bz-home-scope .bytzo-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #14111d;
+  border-radius: 12px;
+  padding: 7px 14px;
+  box-shadow: 0 0 0 1.5px rgba(167, 139, 250, 0.55), 0 0 16px rgba(139, 92, 246, 0.35);
+  animation: bzHomeLogoGlow 3s ease-in-out infinite;
+}
+
+.bz-home-scope .bytzo-logo-svg {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+@keyframes bzHomeLogoGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 1.5px rgba(167, 139, 250, 0.45), 0 0 10px rgba(139, 92, 246, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 1.5px rgba(132, 226, 43, 0.72), 0 0 22px rgba(139, 92, 246, 0.55);
+  }
+}
+
+/* ================= HOME LANDING HERO ================= */
+.bz-home-scope .hero-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(142, 224, 46, 0.14), transparent 36%),
+    radial-gradient(circle at 84% 22%, rgba(167, 139, 250, 0.42), transparent 38%),
+    linear-gradient(135deg, #21143f 0%, #442180 54%, #6838c9 100%);
+  color: #fff;
+  padding: 64px 20px 64px;
+  border-bottom-left-radius: 36px;
+  border-bottom-right-radius: 36px;
+  box-shadow: 0 24px 55px rgba(57, 30, 99, 0.24);
+}
+
+.bz-home-scope .hero-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  pointer-events: none;
+  animation: bzHomeOrbitSpin 26s linear infinite;
+}
+
+.bz-home-scope .hero-ring.r1 {
+  width: 420px;
+  height: 420px;
+  top: -210px;
+  left: -120px;
+}
+
+.bz-home-scope .hero-ring.r2 {
+  width: 520px;
+  height: 520px;
+  bottom: -260px;
+  right: -140px;
+  animation-direction: reverse;
+}
+
+@keyframes bzHomeOrbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bz-home-scope .hero-side-photo {
+  position: absolute;
+  z-index: 1;
+  width: 215px;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 24px 50px rgba(12, 6, 28, 0.45);
+  background: #1d1236;
+  text-decoration: none;
+  display: block;
+  cursor: pointer;
+}
+
+.bz-home-scope .hero-side-photo img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+
+.bz-home-scope .hero-side-photo .side-tag {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e9ffd0;
+  background: rgba(20, 14, 38, 0.92);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bz-home-scope .hero-side-photo.left {
+  left: max(2%, calc(50% - 690px));
+  top: 48px;
+  animation: bzHomeFloatLeft 5.5s ease-in-out infinite;
+}
+
+.bz-home-scope .hero-side-photo.right {
+  right: max(2%, calc(50% - 690px));
+  top: 56px;
+  animation: bzHomeFloatRight 6s ease-in-out infinite;
+}
+
+@keyframes bzHomeFloatLeft {
+  0%, 100% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-4deg);
+  }
+}
+
+@keyframes bzHomeFloatRight {
+  0%, 100% {
+    transform: translateY(0) rotate(7deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(4deg);
+  }
+}
+
+.bz-home-scope .hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1140px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.bz-home-scope .hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #d9f9ad;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+  text-decoration: none;
+  animation: bzHomeFadeUp 0.6s ease both;
+}
+
+.bz-home-scope .hero-title {
+  font-size: clamp(2.1rem, 4.4vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  max-width: 720px;
+  margin: 0 auto 14px;
+  animation: bzHomeFadeUp 0.7s 0.08s ease both;
+}
+
+.bz-home-scope .hero-title span {
+  color: var(--lime2);
+}
+
+.bz-home-scope .hero-sub {
+  max-width: 580px;
+  margin: 0 auto 28px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 1rem;
+  animation: bzHomeFadeUp 0.7s 0.14s ease both;
+}
+
+.bz-home-scope .hero-search-row {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 12px;
+  max-width: 820px;
+  margin: 0 auto 38px;
+  animation: bzHomeFadeUp 0.75s 0.2s ease both;
+}
+
+.bz-home-scope .loc-box,
+.bz-home-scope .dish-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 6px 14px;
+  box-shadow: 0 14px 32px rgba(10, 4, 24, 0.28);
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.bz-home-scope .loc-box:focus-within,
+.bz-home-scope .dish-box:focus-within {
+  border-color: var(--lime2);
+  box-shadow: 0 16px 36px rgba(10, 4, 24, 0.35), 0 0 0 4px rgba(142, 224, 46, 0.24);
+  transform: translateY(-1px);
+}
+
+.bz-home-scope .loc-box select,
+.bz-home-scope .dish-box input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  padding: 10px 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.bz-home-scope .dish-box button {
+  border: 0;
+  border-radius: 12px;
+  background: var(--lime2);
+  color: #14111d;
+  font-weight: 800;
+  padding: 10px 18px;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+
+.bz-home-scope .dish-box button:hover {
+  transform: scale(1.03);
+}
+
+.bz-home-scope .hero-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  text-align: left;
+  animation: bzHomeFadeUp 0.8s 0.28s ease both;
+}
+
+.bz-home-scope .feature-card {
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 26px;
+  padding: 24px 24px 22px;
+  min-height: 226px;
+  overflow: hidden;
+  border: 0;
+  text-align: left;
+  box-shadow: 0 18px 40px rgba(14, 7, 30, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.bz-home-scope .feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 26px 52px rgba(14, 7, 30, 0.36);
+}
+
+.bz-home-scope .feature-card h3 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #1d1536;
+}
+
+.bz-home-scope .feature-card .sub {
+  color: #6b6585;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-top: 3px;
+}
+
+.bz-home-scope .offer-pill {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3e8ff, #ecfccb);
+  color: var(--pd);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.bz-home-scope .explore-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 22px;
+  width: fit-content;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, var(--p), var(--p2));
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(106, 44, 216, 0.3);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.bz-home-scope .feature-card:hover .explore-btn {
+  background: var(--lime2);
+  color: #14111d;
+  transform: translateX(4px);
+}
+
+.bz-home-scope .feature-card-img {
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 5px solid #f7f3ff;
+  box-shadow: 0 12px 28px rgba(74, 20, 140, 0.22);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-home-scope .feature-card:hover .feature-card-img {
+  transform: scale(1.09) rotate(-4deg);
+}
+
+/* ================= BODY SECTIONS ================= */
+.bz-home-scope .wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.bz-home-scope .section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 44px 0 18px;
+}
+
+.bz-home-scope .section-head h2 {
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.bz-home-scope .section-head p {
+  color: var(--mute);
+  font-size: 0.92rem;
+  margin-top: 4px;
+}
+
+.bz-home-scope .carousel-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.bz-home-scope .circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--pd);
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(74, 20, 140, 0.08);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.bz-home-scope .circle-btn:hover {
+  background: var(--p);
+  color: #fff;
+  border-color: var(--p);
+  transform: scale(1.06);
+}
+
+/* Order our best food options */
+.bz-home-scope .options-viewport {
+  overflow: hidden;
+  padding: 10px 4px 18px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+
+.bz-home-scope .options-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  will-change: transform;
+}
+
+.bz-home-scope .food-opt-card {
+  flex: none;
+  width: 164px;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  padding: 10px 10px 14px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bz-home-scope .food-opt-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 32px rgba(106, 44, 216, 0.2);
+}
+
+.bz-home-scope .food-opt-img-wrap {
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 10px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #f2ebff;
+  box-shadow: 0 8px 18px rgba(74, 20, 140, 0.14);
+}
+
+.bz-home-scope .food-opt-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.bz-home-scope .food-opt-card:hover img {
+  transform: scale(1.1);
+}
+
+.bz-home-scope .food-opt-card strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.bz-home-scope .food-opt-card span {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--p);
+  background: var(--pl);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Top 4 Kitchens Showcase on Home Page */
+.bz-home-scope .top-kitchens-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bz-home-scope .shop-card {
+  position: relative;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #f0eafa;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+}
+
+.bz-home-scope .shop-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 38px rgba(74, 20, 140, 0.18);
+}
+
+.bz-home-scope .shop-thumb {
+  position: relative;
+  height: 158px;
+  overflow: hidden;
+}
+
+.bz-home-scope .shop-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.bz-home-scope .shop-card:hover .shop-thumb img {
+  transform: scale(1.07);
+}
+
+.bz-home-scope .shop-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.bz-home-scope .shop-badge.open {
+  background: var(--limel);
+  color: var(--limed);
+}
+
+.bz-home-scope .shop-badge.closed {
+  background: var(--redl);
+  color: var(--red);
+}
+
+.bz-home-scope .shop-rating {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  background: rgba(23, 19, 43, 0.88);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.bz-home-scope .shop-rating b {
+  color: var(--lime2);
+}
+
+.bz-home-scope .shop-body {
+  padding: 14px 16px 16px;
+}
+
+.bz-home-scope .shop-body h3 {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.bz-home-scope .shop-meta {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--p);
+  margin-top: 3px;
+}
+
+.bz-home-scope .shop-note {
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin-top: 6px;
+}
+
+.bz-home-scope .shop-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.bz-home-scope .shop-order-btn {
+  border: 0;
+  color: #fff;
+  background: var(--p);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.bz-home-scope .shop-order-btn:hover {
+  background: var(--pd);
+  transform: scale(1.03);
+}
+
+/* ================= CUSTOMER REVIEWS SECTION ================= */
+.bz-home-scope .reviews-section {
+  margin-top: 52px;
+  background: linear-gradient(135deg, #ffffff 0%, #f7f1ff 100%);
+  border: 1px solid #eadffd;
+  border-radius: 30px;
+  padding: 36px 28px;
+  box-shadow: var(--shadow);
+}
+
+.bz-home-scope .reviews-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.bz-home-scope .reviews-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bz-home-scope .r-stat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(74, 20, 140, 0.06);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bz-home-scope .r-stat strong {
+  font-size: 1.1rem;
+  color: var(--pd);
+  display: block;
+}
+
+.bz-home-scope .r-stat small {
+  font-size: 0.74rem;
+  color: var(--mute);
+}
+
+.bz-home-scope .r-stat-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--limel);
+  color: var(--limed);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.bz-home-scope .reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bz-home-scope .review-card {
+  background: #fff;
+  border: 1px solid #ede4fb;
+  border-radius: 22px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 8px 22px rgba(74, 20, 140, 0.08);
+  cursor: pointer;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.25s ease;
+}
+
+.bz-home-scope .review-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--p2);
+  box-shadow: 0 18px 34px rgba(106, 44, 216, 0.16);
+}
+
+.bz-home-scope .stars {
+  color: #f59e0b;
+  font-size: 1rem;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.bz-home-scope .review-quote {
+  color: #2f2847;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.bz-home-scope .review-dish-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--pl);
+  color: var(--pd);
+  border-radius: 999px;
+  padding: 4px 11px;
+  margin-bottom: 14px;
+  width: fit-content;
+}
+
+.bz-home-scope .review-author {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-top: 12px;
+  border-top: 1px solid #f1ebfc;
+}
+
+.bz-home-scope .r-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--p), var(--lime));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.bz-home-scope .review-author b {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.bz-home-scope .review-author small {
+  color: var(--mute);
+  font-size: 0.76rem;
+}
+
+/* ================= BYTZO DARK PURPLE/LIME FOOTER ================= */
+.bz-home-scope .site-footer {
+  position: relative;
+  margin-top: 64px;
+  background: linear-gradient(120deg, #17122b 0%, #26154e 52%, #191d28 100%);
+  color: #e4def7;
+  padding: 52px 20px 28px;
+  border-top: 2px solid rgba(139, 92, 246, 0.35);
+  overflow: hidden;
+}
+
+.bz-home-scope .site-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6d28d9, #84e22b, #8b5cf6, #84e22b);
+  background-size: 200% 100%;
+  animation: bzHomeNavLine 5s linear infinite;
+}
+
+@keyframes bzHomeNavLine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.bz-home-scope .footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  gap: 32px;
+}
+
+.bz-home-scope .footer-brand p {
+  margin-top: 14px;
+  color: #b7aed3;
+  font-size: 0.88rem;
+  max-width: 310px;
+  line-height: 1.65;
+}
+
+.bz-home-scope .footer-col h4 {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.bz-home-scope .footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bz-home-scope .footer-col a,
+.bz-home-scope .footer-col button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  text-decoration: none;
+  color: #c2b8df;
+  font-size: 0.86rem;
+  transition: color 0.18s ease, transform 0.18s ease;
+  display: inline-block;
+}
+
+.bz-home-scope .footer-col a:hover,
+.bz-home-scope .footer-col button:hover {
+  color: var(--lime2);
+  transform: translateX(4px);
+}
+
+.bz-home-scope .footer-bottom {
+  max-width: 1180px;
+  margin: 34px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: #a49ac5;
+}
+
+.bz-home-scope .footer-badge-lime {
+  background: rgba(142, 224, 46, 0.14);
+  border: 1px solid rgba(142, 224, 46, 0.4);
+  color: #c8f78d;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.76rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+@keyframes bzHomeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bz-home-scope .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bz-home-scope .reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1120px) {
+  .bz-home-scope .hero-side-photo {
+    display: none;
+  }
+  .bz-home-scope .top-kitchens-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .bz-home-scope .hero-cards,
+  .bz-home-scope .reviews-grid {
+    grid-template-columns: 1fr;
+  }
+  .bz-home-scope .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bz-home-scope .hero-search-row,
+  .bz-home-scope .top-kitchens-grid,
+  .bz-home-scope .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-home-scope,
+  .bz-home-scope *,
+  .bz-home-scope *::before,
+  .bz-home-scope *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bz-home-scope .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
