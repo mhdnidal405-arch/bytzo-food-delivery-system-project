@@ -27,7 +27,7 @@ export default function CustomerHeader({ active }) {
   }
 
   const navLinks = [
-    { key: 'restaurants', to: '/', label: 'Restaurants' },
+    { key: 'restaurants', to: '/restaurants', label: 'Restaurants' },
     { key: 'categories', to: '/categories', label: 'Categories' },
     { key: 'checkout', to: '/checkout', label: 'Order & Payment' },
     { key: 'tracking', to: '/order-tracking', label: 'Order Tracking' },
@@ -89,7 +89,7 @@ export default function CustomerHeader({ active }) {
         <div className="hbar">
           <div className="hbar-top">
             <div className="brand-group">
-              <Link className="brand" to="/" aria-label="Bytzo home">
+              <Link className="brand" to="/restaurants" aria-label="Bytzo home">
                 <span className="bytzo-logo-badge">
                   <svg
                     className="bytzo-logo-svg"
@@ -131,10 +131,6 @@ export default function CustomerHeader({ active }) {
                   </svg>
                 </span>
               </Link>
-              <span className="pill green">
-                <span className="pulse-dot" />
-                TEST MODE
-              </span>
             </div>
 
             <nav className="nav" ref={navRef} aria-label="Main navigation">
@@ -154,7 +150,17 @@ export default function CustomerHeader({ active }) {
           <div className="hright">
             {user ? (
               <>
-                <Link className="userchip" to="/profile" title="Customer profile">
+                <Link
+                  className="userchip"
+                  to={
+                    user.role === 'admin'
+                      ? '/admin/dashboard'
+                      : user.role === 'owner'
+                      ? '/owner/dashboard'
+                      : '/profile'
+                  }
+                  title="Profile"
+                >
                   <span className="avatar">{getInitials(user.name)}</span>
                   <span>
                     {user.name} ({user.role})
@@ -173,7 +179,7 @@ export default function CustomerHeader({ active }) {
               <Link
                 className="userchip"
                 to="/login"
-                state={{ from: location.pathname }}
+                state={{ from: location.pathname + location.search }}
               >
                 <span className="avatar">G</span>
                 <span>Sign in / Register</span>

@@ -431,10 +431,6 @@ export default function PaymentOrderPage() {
               <a href="#top" className="bytzo-brand" aria-label="bytzo home">
                 <BytzoLogo />
               </a>
-              <div className="test-mode-pill" title="Simulated payment gateway for safe testing">
-                <span className="pulse-dot" />
-                TEST MODE
-              </div>
             </div>
 
             <nav className="bytzo-nav" ref={navRef} aria-label="Platform sections">

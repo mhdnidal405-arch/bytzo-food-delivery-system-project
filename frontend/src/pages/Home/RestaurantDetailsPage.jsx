@@ -14,7 +14,10 @@ export default function RestaurantDetailsPage() {
   const shop = useMemo(
     () =>
       restaurants.find(
-        (r) => r.id === shopId || r.name.toLowerCase() === decodeURIComponent(shopId || '').toLowerCase()
+        (r) =>
+          String(r.id) === String(shopId) ||
+          (r._id && String(r._id) === String(shopId)) ||
+          r.name.toLowerCase() === decodeURIComponent(shopId || '').toLowerCase()
       ),
     [restaurants, shopId]
   )
@@ -64,7 +67,7 @@ export default function RestaurantDetailsPage() {
             <p className="mute" style={{ marginTop: 8 }}>
               This restaurant outlet may have been removed or the URL is incorrect.
             </p>
-            <Link to="/" className="btn" style={{ marginTop: 14 }}>
+            <Link to="/restaurants" className="btn" style={{ marginTop: 14 }}>
               Back to Restaurants
             </Link>
           </div>
@@ -81,7 +84,7 @@ export default function RestaurantDetailsPage() {
 
       <main className="wrap" style={{ paddingTop: 18 }}>
         <div style={{ marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <Link to="/" style={{ textDecoration: 'none', fontWeight: 600 }}>
+          <Link to="/restaurants" style={{ textDecoration: 'none', fontWeight: 600 }}>
             ← Back to all restaurants
           </Link>
           <Link to="/categories" style={{ textDecoration: 'none', fontWeight: 600 }}>

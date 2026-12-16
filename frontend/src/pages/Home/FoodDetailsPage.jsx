@@ -14,7 +14,7 @@ export default function FoodDetailsPage() {
 
   const match = useMemo(() => {
     for (const shop of restaurants) {
-      const found = (shop.items || []).find((it) => it.id === decodedId)
+      const found = (shop.items || []).find((it) => String(it.id) === String(decodedId))
       if (found) {
         const inv = pubInventory[`${shop.name}|${found.name}`]
         return {
@@ -43,7 +43,7 @@ export default function FoodDetailsPage() {
               We couldn&apos;t find this food item in the current menu catalog.
             </p>
             <div style={{ marginTop: 16, display: 'flex', gap: 10, justifyContent: 'center' }}>
-              <Link to="/" className="btn">
+              <Link to="/restaurants" className="btn">
                 All Restaurants
               </Link>
               <Link to="/categories" className="btn ghost">
@@ -92,7 +92,7 @@ export default function FoodDetailsPage() {
 
       <main className="wrap" style={{ paddingTop: 20 }}>
         <div style={{ marginBottom: 14, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link to="/" style={{ textDecoration: 'none', fontWeight: 600 }}>
+          <Link to="/restaurants" style={{ textDecoration: 'none', fontWeight: 600 }}>
             Restaurants
           </Link>
           <span className="mute">/</span>

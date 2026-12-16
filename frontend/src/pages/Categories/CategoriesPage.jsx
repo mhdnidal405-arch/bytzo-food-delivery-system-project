@@ -215,7 +215,7 @@ export default function CategoriesPage() {
             </div>
 
             <div className="tabs2" role="navigation" aria-label="Browse view">
-              <Link to="/">Restaurants ({restaurants.length})</Link>
+              <Link to="/restaurants">Restaurants ({restaurants.length})</Link>
               <Link to="/categories" className="on">
                 Categories ({categories.length})
               </Link>

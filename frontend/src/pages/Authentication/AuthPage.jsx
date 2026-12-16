@@ -424,7 +424,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
         ? 'Opening your dashboard…'
         : authedUser.role === 'owner'
         ? 'Opening your owner dashboard…'
-        : 'Taking you to the Bytzo home page…'
+        : 'Opening Bytzo Restaurants…'
 
     setSuccessInfo({ title, subtitle })
 
@@ -435,9 +435,16 @@ export default function AuthPage({ defaultMode = 'login' }) {
         navigate('/owner/dashboard', { replace: true })
       } else {
         const dest = location.state?.from
-        navigate(dest && !dest.startsWith('/admin') && !dest.startsWith('/owner') ? dest : '/', {
-          replace: true,
-        })
+        const safeDest =
+          dest &&
+          dest !== '/' &&
+          !dest.startsWith('/login') &&
+          !dest.startsWith('/register') &&
+          !dest.startsWith('/admin') &&
+          !dest.startsWith('/owner')
+            ? dest
+            : '/restaurants'
+        navigate(safeDest, { replace: true })
       }
     }, 1050)
   }
@@ -747,7 +754,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 Secure sign-in
               </div>
               <Link
-                to="/"
+                to="/restaurants"
                 style={{
                   color: '#c8f59a',
                   fontSize: 13,

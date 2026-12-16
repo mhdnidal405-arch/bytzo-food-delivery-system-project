@@ -27,6 +27,7 @@ export function CustomerOrdersPage() {
     const name = (user.name || '').toLowerCase()
     const mine = orders.filter(
       (o) =>
+        (user.id && o.customerId === user.id) ||
         (email && (o.custEmail || '').toLowerCase() === email) ||
         (name && (o.cust || '').toLowerCase() === name)
     )
@@ -59,7 +60,7 @@ export function CustomerOrdersPage() {
             <div className="big">🧾</div>
             <h2>No orders yet</h2>
             <p className="mute">Browse restaurants and place your first test order.</p>
-            <Link to="/" className="btn" style={{ marginTop: 14 }}>
+            <Link to="/restaurants" className="btn" style={{ marginTop: 14 }}>
               Explore Restaurants
             </Link>
           </div>
@@ -137,6 +138,7 @@ export function CustomerProfilePage() {
     const name = (user.name || '').toLowerCase()
     return orders.filter(
       (o) =>
+        (user.id && o.customerId === user.id) ||
         (email && (o.custEmail || '').toLowerCase() === email) ||
         (name && (o.cust || '').toLowerCase() === name)
     )

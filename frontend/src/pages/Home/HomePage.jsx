@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useBtz } from '../../context/BtzContext'
 import { BYTZO_CATEGORIES, BYTZO_SHOPS } from '../../data/bytzoCatalog'
 import '../../styles/homepageScoped.css'
 
@@ -75,6 +76,7 @@ const CUSTOMER_REVIEWS = [
 
 function HomePage() {
   const navigate = useNavigate()
+  const { user, authLoading } = useBtz()
   const [searchText, setSearchText] = useState('')
   const scopeRef = useRef(null)
   const trackRef = useRef(null)
@@ -164,6 +166,10 @@ function HomePage() {
     elements.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
+
+  if (!authLoading && user?.role === 'customer') {
+    return <Navigate to="/restaurants" replace />
+  }
 
   return (
     <div className="bz-home-scope" ref={scopeRef}>

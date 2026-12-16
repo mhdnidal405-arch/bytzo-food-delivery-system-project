@@ -279,6 +279,7 @@ export function BtzProvider({ children }) {
       // Clear local client view even if session already expired
     }
     setUser(null)
+    setActiveOrderId('')
     setPopupAlerts([])
     setNotifs([])
     setUnreadCount(0)

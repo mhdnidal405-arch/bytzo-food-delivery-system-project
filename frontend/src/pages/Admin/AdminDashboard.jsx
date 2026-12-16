@@ -2560,8 +2560,8 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                 <div className="ph">
                   <div className="ico">ℹ️</div>
                   <div>
-                    <h2>Registered accounts &amp; Test mode</h2>
-                    <small>Local browser store</small>
+                    <h2>Registered accounts</h2>
+                    <small>Customer directory</small>
                   </div>
                   <span className="badge">
                     {registeredCustomers.length} registered

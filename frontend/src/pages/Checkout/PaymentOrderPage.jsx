@@ -19,7 +19,7 @@ const STEPPER_ITEMS = [
 ]
 
 const PLATFORM_MODULES = [
-  { num: '1', label: 'Restaurants', to: '/' },
+  { num: '1', label: 'Restaurants', to: '/restaurants' },
   { num: '2', label: 'Categories', to: '/categories' },
   { num: '3', label: 'Food Details', to: '/categories' },
   { num: '4', label: 'Cart & Checkout', to: '/checkout', active: true },
@@ -139,11 +139,6 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
   )
   const [deliverySpeed, setDeliverySpeed] = useState('standard')
 
-  useEffect(() => {
-    if (user?.name) setCustomerName(user.name)
-    if (user?.phone) setCustomerPhone(user.phone)
-  }, [user])
-
   // Promo & Tip
   const [promoInput, setPromoInput] = useState('')
   const [appliedPromo, setAppliedPromo] = useState('')
@@ -169,6 +164,14 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
   const [walletChoice, setWalletChoice] = useState('upi')
   const [walletHandle, setWalletHandle] = useState('aarav@okhdfcbank')
   const [codNote, setCodNote] = useState('Exact cash ready')
+
+  useEffect(() => {
+    if (user?.name) {
+      setCustomerName(user.name)
+      setCardName(user.name)
+    }
+    if (user?.phone) setCustomerPhone(user.phone)
+  }, [user])
 
   const [checkoutError, setCheckoutError] = useState('')
   const [processingPay, setProcessingPay] = useState(false)
@@ -413,7 +416,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
         <div className="bytzo-header-inner">
           <div className="bytzo-header-bar">
             <div className="bytzo-brand-group">
-              <Link className="bytzo-brand" to="/">
+              <Link className="bytzo-brand" to="/restaurants">
                 <span className="bytzo-logo-badge">
                   <svg
                     className="bytzo-logo-svg"
@@ -455,15 +458,11 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                   </svg>
                 </span>
               </Link>
-              <span className="test-mode-pill">
-                <span className="pulse-dot" />
-                TEST MODE
-              </span>
             </div>
 
             <nav className="bytzo-nav" ref={navRef} aria-label="Primary checkout navigation">
               <span className="nav-ind" ref={indRef} aria-hidden="true" />
-              <Link className="nav-pill" to="/">
+              <Link className="nav-pill" to="/restaurants">
                 Restaurants
               </Link>
               <Link className="nav-pill" to="/categories">
@@ -491,7 +490,15 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
 
           <div className="header-actions">
             <Link
-              to={user ? '/profile' : '/login'}
+              to={
+                user
+                  ? user.role === 'admin'
+                    ? '/admin/dashboard'
+                    : user.role === 'owner'
+                    ? '/owner/dashboard'
+                    : '/profile'
+                  : '/login'
+              }
               className="customer-chip"
               style={{ textDecoration: 'none' }}
             >
@@ -930,7 +937,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                     </span>
                   </div>
                   <Link
-                    to="/"
+                    to="/restaurants"
                     className="btn-secondary"
                     style={{ textDecoration: 'none', padding: '6px 12px', fontSize: 12 }}
                   >
@@ -1325,7 +1332,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                       All My Orders
                     </Link>
                     <Link
-                      to="/"
+                      to="/restaurants"
                       className="btn-green"
                       style={{ textDecoration: 'none', flex: 1, textAlign: 'center' }}
                     >

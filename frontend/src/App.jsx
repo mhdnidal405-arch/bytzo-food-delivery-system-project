@@ -8,6 +8,7 @@ import PaymentOrderPage from './pages/Checkout/PaymentOrderPage'
 import FoodDetailsPage from './pages/Home/FoodDetailsPage'
 import HomePage from './pages/Home/HomePage'
 import RestaurantDetailsPage from './pages/Home/RestaurantDetailsPage'
+import RestaurantsPage from './pages/Home/RestaurantsPage'
 import {
   CustomerOrdersPage,
   CustomerProfilePage,
@@ -32,6 +33,7 @@ function AppRoutes() {
     <Routes>
       {/* Public customer browsing & checkout/tracking routes */}
       <Route path="/" element={<HomePage />} />
+      <Route path="/restaurants" element={<RestaurantsPage />} />
       <Route path="/categories" element={<CategoriesPage />} />
       <Route path="/restaurants/:shopId" element={<RestaurantDetailsPage />} />
       <Route path="/food/:itemId" element={<FoodDetailsPage />} />
