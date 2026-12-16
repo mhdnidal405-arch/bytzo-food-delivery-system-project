@@ -17,7 +17,7 @@ router.post(
   authRateLimiter,
   [
     body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Please enter your full name.'),
-    body('email').trim().isEmail().normalizeEmail().withMessage('Enter a valid email address.'),
+    body('email').trim().isEmail().withMessage('Enter a valid email address.'),
     body('phone')
       .customSanitizer((v) => String(v || '').replace(/\D/g, '').slice(-10))
       .matches(/^[6-9]\d{9}$/)
