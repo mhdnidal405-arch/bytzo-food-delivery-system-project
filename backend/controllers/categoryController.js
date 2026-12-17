@@ -14,7 +14,7 @@ export async function createCategory(req, res, next) {
   try {
     const name = String(req.body.name || '').trim()
     const emoji = String(req.body.emoji || '🍴').trim() || '🍴'
-    const image = String(req.body.image || '')
+    const image = String(req.body.image || req.body.imageUrl || '')
     const description = String(req.body.description || '').trim()
 
     const exists = await Category.findOne({
@@ -39,7 +39,9 @@ export async function updateCategory(req, res, next) {
     }
     if (req.body.name !== undefined) doc.name = String(req.body.name).trim()
     if (req.body.emoji !== undefined) doc.emoji = String(req.body.emoji).trim()
-    if (req.body.image !== undefined) doc.image = String(req.body.image)
+    if (req.body.image !== undefined || req.body.imageUrl !== undefined) {
+      doc.image = String(req.body.image ?? req.body.imageUrl ?? '')
+    }
     if (req.body.description !== undefined) doc.description = String(req.body.description).trim()
     await doc.save()
     res.json({ success: true, category: formatCategory(doc) })

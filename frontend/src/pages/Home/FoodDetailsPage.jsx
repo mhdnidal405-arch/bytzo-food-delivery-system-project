@@ -58,7 +58,7 @@ export default function FoodDetailsPage() {
 
   const { shop, item } = match
   const catObj = categories.find((c) => c.name === item.category)
-  const imageSrc = (catObj && catObj.image) || shop.image || ''
+  const imageSrc = item.image || (catObj && catObj.image) || shop.image || ''
   const qty = getItemQty(item.id)
   const shopOpen = shop.open !== false
   const canOrder = shopOpen && item.available !== false

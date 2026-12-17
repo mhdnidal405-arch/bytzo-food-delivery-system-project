@@ -31,21 +31,71 @@ function GlobalToast() {
 function AppRoutes() {
   return (
     <Routes>
-      {/* Public customer browsing & checkout/tracking routes */}
+      {/* Public landing & customer-only store/checkout/tracking routes */}
       <Route path="/" element={<HomePage />} />
-      <Route path="/restaurants" element={<RestaurantsPage />} />
-      <Route path="/categories" element={<CategoriesPage />} />
-      <Route path="/restaurants/:shopId" element={<RestaurantDetailsPage />} />
-      <Route path="/food/:itemId" element={<FoodDetailsPage />} />
-      <Route path="/cart" element={<PaymentOrderPage initialMode="checkout" />} />
-      <Route path="/checkout" element={<PaymentOrderPage initialMode="checkout" />} />
+      <Route
+        path="/restaurants"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <RestaurantsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/categories"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <CategoriesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/restaurants/:shopId"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <RestaurantDetailsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/food/:itemId"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <FoodDetailsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/cart"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <PaymentOrderPage initialMode="checkout" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/checkout"
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <PaymentOrderPage initialMode="checkout" />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/order-tracking"
-        element={<PaymentOrderPage initialMode="tracking" />}
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <PaymentOrderPage initialMode="tracking" />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/order-tracking/:orderId"
-        element={<PaymentOrderPage initialMode="tracking" />}
+        element={
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
+            <PaymentOrderPage initialMode="tracking" />
+          </ProtectedRoute>
+        }
       />
 
       {/* Unified authentication routes */}
@@ -56,7 +106,7 @@ function AppRoutes() {
       <Route
         path="/orders"
         element={
-          <ProtectedRoute allowedRoles={['customer']}>
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
             <CustomerOrdersPage />
           </ProtectedRoute>
         }
@@ -64,7 +114,7 @@ function AppRoutes() {
       <Route
         path="/profile"
         element={
-          <ProtectedRoute allowedRoles={['customer']}>
+          <ProtectedRoute allowedRoles={['customer']} fallbackTo="/">
             <CustomerProfilePage />
           </ProtectedRoute>
         }

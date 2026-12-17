@@ -14,6 +14,7 @@ import orderRoutes from './routes/orderRoutes.js'
 import ownerRoutes from './routes/ownerRoutes.js'
 import paymentRoutes from './routes/paymentRoutes.js'
 import restaurantRoutes from './routes/restaurantRoutes.js'
+import uploadRoutes from './routes/uploadRoutes.js'
 
 /**
  * Create and configure the Express application.
@@ -107,6 +108,7 @@ export function createApp({ sessionStore, sessionSecret } = {}) {
   app.use('/api/payments', paymentRoutes)
   app.use('/api/admin', adminRoutes)
   app.use('/api/owner', ownerRoutes)
+  app.use('/api/upload', uploadRoutes)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

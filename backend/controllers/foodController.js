@@ -72,7 +72,7 @@ export async function createFood(req, res, next) {
       priceMin: price,
       priceMax: req.body.priceMax !== undefined ? Number(req.body.priceMax) : price,
       isEstimate: Boolean(req.body.isEstimate),
-      image: req.body.image || '',
+      image: req.body.image || req.body.imageUrl || '',
       category: categoryDoc?._id || null,
       categoryName,
       restaurant: restaurant._id,
@@ -112,6 +112,9 @@ export async function updateFood(req, res, next) {
       doc.category = catDoc?._id || null
     }
     if (req.body.diet !== undefined) doc.diet = req.body.diet
+    if (req.body.image !== undefined || req.body.imageUrl !== undefined) {
+      doc.image = String(req.body.image ?? req.body.imageUrl ?? '')
+    }
     if (req.body.qty !== undefined) {
       doc.qty = Math.max(0, Number(req.body.qty))
       doc.out = doc.qty <= 0

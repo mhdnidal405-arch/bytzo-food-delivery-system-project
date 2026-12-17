@@ -9,6 +9,7 @@ import {
   TRACKING_API_CONFIG,
   TRACKING_STAGES,
 } from '../../data/initialStore'
+import { downloadOrderBill, printOrderBill } from '../../utils/billUtils'
 import { getInitials, moneyInr, moneyUsd } from '../../utils/helpers'
 
 const STEPPER_ITEMS = [
@@ -55,6 +56,7 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
     refreshAll,
     fees,
     methods,
+    restaurants,
     riders,
     showToast,
   } = useBtz()
@@ -138,6 +140,9 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
     'Ring bell once and leave at the main lobby reception desk.'
   )
   const [deliverySpeed, setDeliverySpeed] = useState('standard')
+  const [gpsLoading, setGpsLoading] = useState(false)
+  const [gpsCoords, setGpsCoords] = useState(null)
+  const [gpsError, setGpsError] = useState('')
 
   // Promo & Tip
   const [promoInput, setPromoInput] = useState('')
@@ -219,9 +224,63 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
 
   const handleSelectAddress = (preset) => {
     setAddressPreset(preset)
+    setGpsError('')
     if (preset === 'home') setStreetAddress(SAVED_ADDRESSES.home)
     else if (preset === 'office') setStreetAddress(SAVED_ADDRESSES.office)
-    else setStreetAddress('')
+    else if (preset === 'gps') {
+      detectGpsLocation()
+    } else {
+      setStreetAddress('')
+    }
+  }
+
+  const detectGpsLocation = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('GPS is not supported on this browser. Please enter your street address.')
+      showToast('GPS not supported on this browser')
+      return
+    }
+    setGpsLoading(true)
+    setGpsError('')
+    setAddressPreset('gps')
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude
+        const lng = pos.coords.longitude
+        const accuracy = Math.round(pos.coords.accuracy || 0)
+        setGpsCoords({ lat, lng, accuracy })
+
+        let resolvedAddr = `GPS Pin (${lat.toFixed(5)}, ${lng.toFixed(5)})`
+        try {
+          const resp = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
+            { headers: { Accept: 'application/json' } }
+          )
+          if (resp.ok) {
+            const geo = await resp.json()
+            if (geo?.display_name) {
+              resolvedAddr = geo.display_name
+            }
+          }
+        } catch {
+          // Keep coordinate fallback when reverse geocoding is offline
+        }
+
+        setStreetAddress(resolvedAddr)
+        setGpsLoading(false)
+        showToast('GPS location locked!')
+      },
+      (err) => {
+        setGpsLoading(false)
+        const msg =
+          err?.code === 1
+            ? 'Location permission denied. Allow GPS access or enter your address manually.'
+            : 'Unable to detect GPS location. Check device location services.'
+        setGpsError(msg)
+        showToast('Could not detect GPS location')
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    )
   }
 
   const applyPromoCode = (code) => {
@@ -404,6 +463,21 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
       null
     )
   }, [riders, trackedOrder])
+
+  const trackedRestaurant = useMemo(() => {
+    if (!trackedOrder) return null
+    const firstShopId = trackedOrder.lineItems?.[0]?.shopId
+    return (
+      restaurants.find(
+        (r) =>
+          (firstShopId != null && String(r.id) === String(firstShopId)) ||
+          r.name.toLowerCase() === String(trackedOrder.rest || '').toLowerCase()
+      ) || null
+    )
+  }, [restaurants, trackedOrder])
+
+  const restaurantHelpline = trackedRestaurant?.phone || '+91 495 270 4411'
+  const bytzoHelpline = '+91 1800-419-2980'
 
   const activeStepperIdx = mode === 'tracking' ? 4 : processingPay ? 3 : cart.length ? 2 : 1
 
@@ -627,13 +701,35 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                       <p className="card-subtitle">Where should the Bytzo rider deliver?</p>
                     </div>
                   </div>
-                  <span className="badge-soft">Verified Area</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={detectGpsLocation}
+                      disabled={gpsLoading}
+                      style={{ padding: '6px 12px', fontSize: 12 }}
+                    >
+                      {gpsLoading ? '🛰️ Detecting GPS…' : '🛰️ Use GPS Location'}
+                    </button>
+                    <span className="badge-soft">
+                      {gpsCoords
+                        ? `GPS Locked (${gpsCoords.lat.toFixed(3)}, ${gpsCoords.lng.toFixed(3)})`
+                        : 'Verified Area'}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="option-grid">
                   {[
                     { key: 'home', title: 'Home', addr: SAVED_ADDRESSES.home },
                     { key: 'office', title: 'Office', addr: SAVED_ADDRESSES.office },
+                    {
+                      key: 'gps',
+                      title: 'Current GPS',
+                      addr: gpsCoords
+                        ? `${gpsCoords.lat.toFixed(4)}, ${gpsCoords.lng.toFixed(4)}`
+                        : 'Tap to detect GPS pin',
+                    },
                     { key: 'custom', title: 'Custom', addr: 'Enter another address' },
                   ].map((opt) => (
                     <button
@@ -649,6 +745,39 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                     </button>
                   ))}
                 </div>
+
+                {gpsCoords && (
+                  <div
+                    className="alert-box success"
+                    style={{
+                      marginTop: 12,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                    }}
+                  >
+                    <span>
+                      🛰️ GPS Pin verified: {gpsCoords.lat.toFixed(5)}, {gpsCoords.lng.toFixed(5)}
+                      {gpsCoords.accuracy ? ` (±${gpsCoords.accuracy}m)` : ''}
+                    </span>
+                    <a
+                      href={`https://maps.google.com/?q=${gpsCoords.lat},${gpsCoords.lng}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ fontWeight: 700, color: 'inherit' }}
+                    >
+                      View on Map ↗
+                    </a>
+                  </div>
+                )}
+
+                {gpsError && (
+                  <div className="alert-box error" style={{ marginTop: 12 }}>
+                    {gpsError}
+                  </div>
+                )}
 
                 <div className="form-grid" style={{ marginTop: 14 }}>
                   <div className="form-field">
@@ -1266,6 +1395,50 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                     </>
                   )}
 
+                  {trackedOrder.status !== 'cancel' && effectiveStageIndex >= 1 && (
+                    <div
+                      className="helpline-card"
+                      style={{
+                        marginTop: 16,
+                        padding: '14px 16px',
+                        borderRadius: 14,
+                        background: 'linear-gradient(120deg, #f4eeff 0%, #eefce0 100%)',
+                        border: '1px solid #d9c8ff',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 12,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ display: 'block', fontSize: 14, color: '#1e1633' }}>
+                          📞 Restaurant Confirmed — Order Helpline
+                        </strong>
+                        <span style={{ fontSize: 12.5, color: '#5c5373' }}>
+                          {trackedOrder.rest} Kitchen: <strong>{restaurantHelpline}</strong> • Bytzo
+                          Support: <strong>{bytzoHelpline}</strong>
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <a
+                          href={`tel:${restaurantHelpline.replace(/\s+/g, '')}`}
+                          className="btn-secondary"
+                          style={{ textDecoration: 'none', padding: '7px 12px', fontSize: 12 }}
+                        >
+                          Call Kitchen
+                        </a>
+                        <a
+                          href={`tel:${bytzoHelpline.replace(/\s+/g, '')}`}
+                          className="btn-green"
+                          style={{ textDecoration: 'none', padding: '7px 12px', fontSize: 12 }}
+                        >
+                          Bytzo Helpline
+                        </a>
+                      </div>
+                    </div>
+                  )}
+
                   {TRACKING_API_CONFIG.apiBase === '' && (
                     <div className="alert-box" style={{ marginTop: 14 }}>
                       Local tracking mode: live updates sync via Bytzo browser state with Owner
@@ -1323,7 +1496,26 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
                     </p>
                   </div>
 
-                  <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
+                  <div style={{ marginTop: 14, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ flex: '1 1 120px' }}
+                      onClick={() => printOrderBill(trackedOrder, trackedRestaurant || {})}
+                    >
+                      🖨️ Print Bill
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ flex: '1 1 120px' }}
+                      onClick={() => downloadOrderBill(trackedOrder, trackedRestaurant || {})}
+                    >
+                      ⬇️ Download Bill
+                    </button>
+                  </div>
+
+                  <div style={{ marginTop: 10, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                     <Link
                       to="/orders"
                       className="btn-secondary"
@@ -1368,13 +1560,37 @@ export default function PaymentOrderPage({ initialMode = 'checkout' }) {
       {modalOpen && (
         <div className="modal-backdrop">
           <div className="modal-card" role="dialog" aria-modal="true">
-            <h2 style={{ marginBottom: 8 }}>Order Placed Successfully!</h2>
-            <p style={{ color: 'var(--bytzo-muted)', marginBottom: 18 }}>
+            <h2 style={{ marginBottom: 8 }}>Payment Successful — Order Placed!</h2>
+            <p style={{ color: 'var(--bytzo-muted)', marginBottom: 14 }}>
               Your Bytzo order <strong>{trackedOrder?.id}</strong> from{' '}
-              <strong>{trackedOrder?.rest}</strong> is now live and visible to the Restaurant
-              Owner and Admin dashboards.
+              <strong>{trackedOrder?.rest}</strong> is confirmed ({fmtOrder(trackedOrder?.total || 0)}).
             </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                flexWrap: 'wrap',
+                marginBottom: 14,
+              }}
+            >
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ flex: '1 1 130px' }}
+                onClick={() => printOrderBill(trackedOrder, trackedRestaurant || {})}
+              >
+                🖨️ Print Bill
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ flex: '1 1 130px' }}
+                onClick={() => downloadOrderBill(trackedOrder, trackedRestaurant || {})}
+              >
+                ⬇️ Download Bill
+              </button>
+            </div>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn-secondary"

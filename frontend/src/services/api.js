@@ -11,8 +11,9 @@ export class ApiError extends Error {
 
 export async function apiRequest(path, options = {}) {
   const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
   const headers = {
-    ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.body !== undefined && !isFormData ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers || {}),
   }
 

@@ -323,7 +323,7 @@ function ChannelOtpModal({ email, phone, onResult }) {
 }
 
 export default function AuthPage({ defaultMode = 'login' }) {
-  const { login, registerCustomer, checkCustomerExists, restaurants } = useBtz()
+  const { user, login, registerCustomer, checkCustomerExists, restaurants } = useBtz()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -754,7 +754,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 Secure sign-in
               </div>
               <Link
-                to="/restaurants"
+                to={user?.role === 'customer' ? '/restaurants' : '/'}
                 style={{
                   color: '#c8f59a',
                   fontSize: 13,

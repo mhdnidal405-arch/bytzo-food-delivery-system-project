@@ -61,7 +61,7 @@ export async function createRestaurant(req, res, next) {
       note: note || cuisine || 'Fresh dishes',
       address,
       phone,
-      image: req.body.image || '',
+      image: req.body.image || req.body.imageUrl || '',
       open: req.body.open !== undefined ? Boolean(req.body.open) : true,
       approved: true,
     })
@@ -85,6 +85,9 @@ export async function updateRestaurant(req, res, next) {
     const fields = ['name', 'group', 'meta', 'note', 'description', 'image', 'address', 'phone', 'open', 'approved']
     for (const f of fields) {
       if (req.body[f] !== undefined) target[f] = req.body[f]
+    }
+    if (req.body.image === undefined && req.body.imageUrl !== undefined) {
+      target.image = req.body.imageUrl
     }
     await target.save()
 

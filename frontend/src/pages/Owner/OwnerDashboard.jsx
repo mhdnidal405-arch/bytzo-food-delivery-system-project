@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import FoodImageUpload from '../../components/FoodImageUpload'
 import { LogoutModal, LogoutOverlay, PortalLogo } from '../../components/PortalShared'
 import { useBtz } from '../../context/BtzContext'
 import { STATUS_LABELS } from '../../data/initialStore'
+import { downloadOrderBill, printOrderBill } from '../../utils/billUtils'
 import { getInitials, moneyInr } from '../../utils/helpers'
 
 const OWNER_TABS = ['Orders', 'Menu & Stock', 'Payments & Bills', 'Delivery']
@@ -29,11 +31,20 @@ function HeroFx() {
   )
 }
 
-function OwnerBillModal({ billInfo, restName, onClose }) {
+function OwnerBillModal({ billInfo, restName, restaurantMeta, onClose }) {
   if (!billInfo?.order) return null
   const { order, dateStr } = billInfo
-  const sub = Math.round((Number(order.total || 0) / 1.05) * 100) / 100
-  const gst = Math.round((Number(order.total || 0) - sub) * 100) / 100
+  const sub =
+    order.subtotal != null
+      ? Number(order.subtotal)
+      : Math.round((Number(order.total || 0) / 1.05) * 100) / 100
+  const gst =
+    order.gst != null
+      ? Number(order.gst)
+      : Math.round((Number(order.total || 0) - sub) * 100) / 100
+  const deliveryFee = Number(order.deliveryFee ?? 0)
+  const discount = Number(order.discount ?? 0)
+  const tip = Number(order.tip ?? 0)
 
   return (
     <div
@@ -50,17 +61,60 @@ function OwnerBillModal({ billInfo, restName, onClose }) {
         </p>
         <p>
           <b>{order.cust}</b>
+          {order.custPhone ? ` · ${order.custPhone}` : ''}
           <br />
           {order.lines || `${order.items} items`}
+          {order.address ? (
+            <>
+              <br />
+              <small style={{ color: 'var(--muted)' }}>{order.address}</small>
+            </>
+          ) : null}
         </p>
         <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '12px 0' }} />
-        <p>
+        <p style={{ margin: '6px 0', lineHeight: 1.65 }}>
           Subtotal {moneyInr(sub)}
+          {discount > 0 ? (
+            <>
+              <br />
+              Discount −{moneyInr(discount)}
+            </>
+          ) : null}
+          {deliveryFee > 0 ? (
+            <>
+              <br />
+              Delivery Fee {moneyInr(deliveryFee)}
+            </>
+          ) : null}
           <br />
           GST (5%) {moneyInr(gst)}
+          {tip > 0 ? (
+            <>
+              <br />
+              Rider Tip {moneyInr(tip)}
+            </>
+          ) : null}
         </p>
         <h3>Total {moneyInr(order.total)}</h3>
-        <p>Paid via {order.pay}</p>
+        <p>Paid via {order.methodLabel || order.pay}</p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <button
+            type="button"
+            className="btn sm lime"
+            style={{ flex: '1 1 120px' }}
+            onClick={() => printOrderBill(order, restaurantMeta)}
+          >
+            🖨️ Print Bill
+          </button>
+          <button
+            type="button"
+            className="btn sm ghost"
+            style={{ flex: '1 1 120px' }}
+            onClick={() => downloadOrderBill(order, restaurantMeta)}
+          >
+            ⬇️ Download Bill
+          </button>
+        </div>
         <button type="button" className="btn" style={{ width: '100%' }} onClick={onClose}>
           Close
         </button>
@@ -101,6 +155,8 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
   const [newPrice, setNewPrice] = useState('')
   const [newQty, setNewQty] = useState('')
   const [newCat, setNewCat] = useState('')
+  const [newImage, setNewImage] = useState('')
+  const [newImgUploading, setNewImgUploading] = useState(false)
   const effectiveNewCat = newCat || categories[0]?.name || 'Biryani'
 
   // Local qty draft edits for existing inventory cards
@@ -463,6 +519,18 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
                           Mark ready
                         </button>
                       )}
+                      <button
+                        type="button"
+                        className="btn sm ghost"
+                        onClick={() =>
+                          setBillInfo({
+                            order: o,
+                            dateStr: new Date(o.orderAt || Date.now()).toLocaleDateString('en-IN'),
+                          })
+                        }
+                      >
+                        Bill / Print
+                      </button>
                     </div>
                   ))
                 )}
@@ -526,6 +594,7 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
                   <button
                     type="button"
                     className="btn lime"
+                    disabled={newImgUploading}
                     onClick={() => {
                       const p = Number(newPrice)
                       const q = Number(newQty)
@@ -540,14 +609,24 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
                         price: p,
                         qty: q,
                         category: effectiveNewCat,
+                        image: newImage,
                       })
                       setNewName('')
                       setNewPrice('')
                       setNewQty('')
+                      setNewImage('')
                     }}
                   >
-                    Send to admin
+                    {newImgUploading ? 'Uploading image…' : 'Send to admin'}
                   </button>
+                </div>
+                <div style={{ marginTop: 12 }}>
+                  <FoodImageUpload
+                    label="Dish image (optional)"
+                    value={newImage}
+                    onChange={setNewImage}
+                    onUploadingChange={setNewImgUploading}
+                  />
                 </div>
                 {pendingReqCount > 0 && (
                   <p style={{ marginTop: 12, color: 'var(--muted)' }}>
@@ -823,6 +902,7 @@ export default function OwnerDashboard({ initialTab = 'Orders' }) {
       <OwnerBillModal
         billInfo={billInfo}
         restName={restName}
+        restaurantMeta={currentRestaurant || {}}
         onClose={() => setBillInfo(null)}
       />
 

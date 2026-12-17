@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import CustomerHeader from '../../components/CustomerHeader'
 import { useBtz } from '../../context/BtzContext'
 import { SAVED_ADDRESSES, STATUS_LABELS } from '../../data/initialStore'
+import { downloadOrderBill, printOrderBill } from '../../utils/billUtils'
 import { ageText, getInitials, moneyInr } from '../../utils/helpers'
 
 const STATUS_TAG_CLASS = {
@@ -14,7 +15,7 @@ const STATUS_TAG_CLASS = {
 }
 
 export function CustomerOrdersPage() {
-  const { user, orders, riders, setActiveOrderId, refreshAll } = useBtz()
+  const { user, orders, restaurants, riders, setActiveOrderId, refreshAll } = useBtz()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -104,6 +105,28 @@ export function CustomerOrdersPage() {
                   </div>
                 )}
 
+                {o.status !== 'cancel' && (() => {
+                  const restDoc = restaurants.find(
+                    (r) =>
+                      r.name.toLowerCase() === String(o.rest || '').toLowerCase() ||
+                      (o.lineItems?.[0]?.shopId != null &&
+                        String(r.id) === String(o.lineItems[0].shopId))
+                  )
+                  const kitchenPhone = restDoc?.phone || '+91 495 270 4411'
+                  return (
+                    <div className="note" style={{ marginTop: 8, background: '#f4eeff', color: '#4a148c' }}>
+                      📞 Order Helpline — {o.rest}:{' '}
+                      <a href={`tel:${kitchenPhone.replace(/\s+/g, '')}`} style={{ fontWeight: 700 }}>
+                        {kitchenPhone}
+                      </a>{' '}
+                      • Bytzo Support:{' '}
+                      <a href="tel:+9118004192980" style={{ fontWeight: 700 }}>
+                        +91 1800-419-2980
+                      </a>
+                    </div>
+                  )
+                })()}
+
                 <div className="acts">
                   <button
                     type="button"
@@ -114,6 +137,20 @@ export function CustomerOrdersPage() {
                     }}
                   >
                     Track Live Status →
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={() => printOrderBill(o)}
+                  >
+                    🖨️ Print Bill
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={() => downloadOrderBill(o)}
+                  >
+                    ⬇️ Download Bill
                   </button>
                   <Link to="/checkout" className="btn ghost sm">
                     Reorder / New Order

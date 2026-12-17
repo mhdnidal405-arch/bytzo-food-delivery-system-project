@@ -512,13 +512,44 @@
 .bz-cust-scope .authbox {max-width:520px;margin:30px auto}
 .bz-cust-scope .demo {background:var(--limel);border-radius:14px;padding:12px 14px;font-size:.84rem;margin-top:14px}
 
-@media(max-width:900px) {.bz-cust-scope .cols {grid-template-columns:1fr}.bz-cust-scope .steps {grid-template-columns:1fr 1fr}.bz-cust-scope .nav {margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap}}
+@media(max-width:900px) {.bz-cust-scope .cols {grid-template-columns:1fr}.bz-cust-scope .steps {grid-template-columns:1fr 1fr}.bz-cust-scope .nav {margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.bz-cust-scope .nav::-webkit-scrollbar {display:none}}
 @media(max-width:600px) {
-  .bz-cust-scope .hero {padding:22px 18px}.bz-cust-scope .hero h1 {font-size:1.5rem}
+  .bz-cust-scope .hbar {padding:0 12px}
+  .bz-cust-scope .hbar-top {padding:10px 0;gap:10px}
+  .bz-cust-scope .nav a {padding:8px 12px;font-size:13px}
+  .bz-cust-scope .hright {gap:8px;padding:0 0 10px}
+  .bz-cust-scope .header-search {flex:1 1 100%;order:3;max-width:100%;padding:3px 3px 3px 12px;gap:6px}
+  .bz-cust-scope .wrap {padding:0 12px}
+  .bz-cust-scope .hero {padding:18px 14px;border-radius:18px;margin:16px 0 14px;gap:14px}
+  .bz-cust-scope .hero h1 {font-size:1.35rem}
+  .bz-cust-scope .hero p {font-size:.88rem}
+  .bz-cust-scope .hero .tabs2 {width:100%;justify-content:center;flex-wrap:wrap}
+  .bz-cust-scope .hero .tabs2 a {flex:1;text-align:center;padding:8px 10px;font-size:.82rem}
+  .bz-cust-scope .herosearch {flex-wrap:wrap}
+  .bz-cust-scope .herosearch input {padding:11px 12px;font-size:.9rem}
+  .bz-cust-scope .grid {grid-template-columns:1fr;gap:14px}
   .bz-cust-scope .two, .bz-cust-scope .addrs, .bz-cust-scope .paychoices {grid-template-columns:1fr}
-  .bz-cust-scope .items {grid-template-columns:1fr;padding:2px 14px}
+  .bz-cust-scope .items {grid-template-columns:1fr;padding:2px 12px}
+  .bz-cust-scope .item {gap:10px;padding:12px 0}
+  .bz-cust-scope .thumb {width:88px}
+  .bz-cust-scope .thumb img {width:88px;height:76px}
+  .bz-cust-scope .add {padding:5px 14px;font-size:.8rem}
+  .bz-cust-scope .banner {flex-direction:column;align-items:flex-start;gap:12px;padding:14px}
   .bz-cust-scope .banner img {width:84px;height:84px}
   .bz-cust-scope .steps {grid-template-columns:1fr}
+  .bz-cust-scope .panel {padding:16px 14px;border-radius:18px}
+  .bz-cust-scope .cline {flex-wrap:wrap}
+  .bz-cust-scope .oitem header {flex-direction:column;align-items:flex-start}
+  .bz-cust-scope #cartbar {width:calc(100% - 20px);padding:10px 12px;font-size:.86rem;gap:8px}
+  .bz-cust-scope #cartbar a {padding:7px 12px;font-size:.82rem;white-space:nowrap}
+}
+@media(max-width:380px) {
+  .bz-cust-scope .bytzo-logo-badge {padding:5px 10px}
+  .bz-cust-scope .bytzo-logo-svg {height:22px}
+  .bz-cust-scope .userchip {font-size:12px;padding:4px 10px 4px 5px;max-width:calc(100% - 90px);overflow:hidden;text-overflow:ellipsis}
+  .bz-cust-scope .cartlink {padding:5px 6px 5px 12px;font-size:12.5px}
+  .bz-cust-scope .header-search-btn {padding:7px 12px;font-size:12px}
+  .bz-cust-scope .chip {padding:6px 12px;font-size:.8rem}
 }
 
 @media(max-width:760px) {

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import FoodImageUpload from '../../components/FoodImageUpload'
 import { LogoutModal, LogoutOverlay, PortalLogo } from '../../components/PortalShared'
 import { useBtz } from '../../context/BtzContext'
 import {
@@ -667,7 +668,6 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
     dismissPopupAlert,
     markAllNotificationsRead,
     clearNotifications,
-    simulateTestOrder,
     showToast,
   } = useBtz()
 
@@ -688,10 +688,14 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   const [delKey, setDelKey] = useState(null)
   const [newRestName, setNewRestName] = useState('')
   const [newRestCuisine, setNewRestCuisine] = useState('')
+  const [newRestImage, setNewRestImage] = useState('')
+  const [restImgUploading, setRestImgUploading] = useState(false)
 
   // Categories form
   const [newCatName, setNewCatName] = useState('')
   const [newCatEmoji, setNewCatEmoji] = useState('🍽️')
+  const [newCatImage, setNewCatImage] = useState('')
+  const [catImgUploading, setCatImgUploading] = useState(false)
 
   // Menu filter & form
   const [menuRest, setMenuRest] = useState('all')
@@ -701,6 +705,8 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   const [menuFormDesc, setMenuFormDesc] = useState('')
   const [menuFormPrice, setMenuFormPrice] = useState('')
   const [menuFormDiet, setMenuFormDiet] = useState('veg')
+  const [menuFormImage, setMenuFormImage] = useState('')
+  const [menuImgUploading, setMenuImgUploading] = useState(false)
 
   // Delivery form & selected rider
   const [selRider, setSelRider] = useState(() => riders[0]?.id || '')
@@ -978,14 +984,6 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
             </span>
 
             <div className="nt-tools">
-              <button
-                className="btn sm ghost"
-                type="button"
-                title="Simulate an incoming customer order"
-                onClick={simulateTestOrder}
-              >
-                + Test order
-              </button>
               <button
                 className="nt-ic"
                 type="button"
@@ -1514,10 +1512,17 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       placeholder="Kerala Meals"
                     />
                   </label>
+                  <FoodImageUpload
+                    label="Restaurant image"
+                    value={newRestImage}
+                    onChange={setNewRestImage}
+                    onUploadingChange={setRestImgUploading}
+                  />
                 </div>
                 <button
                   type="button"
                   className="btn lime"
+                  disabled={restImgUploading}
                   onClick={() => {
                     if (!newRestName.trim()) {
                       showToast('Enter a restaurant name')
@@ -1526,12 +1531,14 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                     addRestaurant({
                       name: newRestName.trim(),
                       cuisine: newRestCuisine.trim(),
+                      image: newRestImage,
                     })
                     setNewRestName('')
                     setNewRestCuisine('')
+                    setNewRestImage('')
                   }}
                 >
-                  Add restaurant
+                  {restImgUploading ? 'Uploading image…' : 'Add restaurant'}
                 </button>
               </div>
             </>
@@ -1609,20 +1616,32 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       placeholder="🍤"
                     />
                   </label>
+                  <FoodImageUpload
+                    label="Category image"
+                    value={newCatImage}
+                    onChange={setNewCatImage}
+                    onUploadingChange={setCatImgUploading}
+                  />
                 </div>
                 <button
                   type="button"
                   className="btn lime"
+                  disabled={catImgUploading}
                   onClick={() => {
                     if (!newCatName.trim()) {
                       showToast('Enter a category name')
                       return
                     }
-                    addCategory({ name: newCatName.trim(), emoji: newCatEmoji.trim() })
+                    addCategory({
+                      name: newCatName.trim(),
+                      emoji: newCatEmoji.trim(),
+                      image: newCatImage,
+                    })
                     setNewCatName('')
+                    setNewCatImage('')
                   }}
                 >
-                  Add category
+                  {catImgUploading ? 'Uploading image…' : 'Add category'}
                 </button>
               </div>
             </>
@@ -1698,6 +1717,14 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                                 animationDelay: `${Math.min(idx, 10) * 0.04}s`,
                               }}
                             >
+                              {m.image && (
+                                <img
+                                  className="rimg"
+                                  src={m.image}
+                                  alt={m.name}
+                                  loading="lazy"
+                                />
+                              )}
                               <div className="t">
                                 <b>{m.name}</b>
                                 {m.desc && m.desc !== n && <small>{m.desc}</small>}
@@ -1814,10 +1841,17 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       <option value="unknown">Ask shop</option>
                     </select>
                   </label>
+                  <FoodImageUpload
+                    label="Dish image"
+                    value={menuFormImage}
+                    onChange={setMenuFormImage}
+                    onUploadingChange={setMenuImgUploading}
+                  />
                 </div>
                 <button
                   type="button"
                   className="btn lime"
+                  disabled={menuImgUploading}
                   onClick={() => {
                     const p = parseFloat(menuFormPrice)
                     if (!menuFormName.trim() || Number.isNaN(p)) {
@@ -1831,13 +1865,15 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       price: p,
                       category: effectiveMenuFormCat,
                       diet: menuFormDiet,
+                      image: menuFormImage,
                     })
                     setMenuFormName('')
                     setMenuFormDesc('')
                     setMenuFormPrice('')
+                    setMenuFormImage('')
                   }}
                 >
-                  Add item
+                  {menuImgUploading ? 'Uploading image…' : 'Add item'}
                 </button>
               </div>
             </>

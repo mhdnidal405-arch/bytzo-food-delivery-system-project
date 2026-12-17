@@ -926,10 +926,110 @@
 }
 
 @media (max-width: 640px) {
+  .bz-home-scope .hero-stage {
+    padding: 34px 14px 40px;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .bz-home-scope .hero-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    max-width: 100%;
+    justify-content: center;
+  }
+  .bz-home-scope .hero-title {
+    font-size: clamp(1.7rem, 8.5vw, 2.3rem);
+  }
+  .bz-home-scope .hero-sub {
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+  }
   .bz-home-scope .hero-search-row,
   .bz-home-scope .top-kitchens-grid,
   .bz-home-scope .footer-inner {
     grid-template-columns: 1fr;
+  }
+  .bz-home-scope .hero-search-row {
+    margin-bottom: 26px;
+  }
+  .bz-home-scope .loc-box,
+  .bz-home-scope .dish-box {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .bz-home-scope .dish-box button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .bz-home-scope .feature-card {
+    padding: 18px 16px;
+    min-height: 185px;
+    border-radius: 20px;
+  }
+  .bz-home-scope .feature-card h3 {
+    font-size: 1.12rem;
+  }
+  .bz-home-scope .feature-card-img {
+    width: 96px;
+    height: 96px;
+    right: -10px;
+    bottom: -10px;
+  }
+  .bz-home-scope .wrap {
+    padding: 0 12px;
+  }
+  .bz-home-scope .section-head {
+    margin: 28px 0 14px;
+  }
+  .bz-home-scope .reviews-section {
+    margin-top: 32px;
+    padding: 22px 14px;
+    border-radius: 22px;
+  }
+  .bz-home-scope .review-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .bz-home-scope .site-footer {
+    margin-top: 40px;
+    padding: 36px 14px 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .bz-home-scope .hero-stage {
+    padding: 28px 10px 32px;
+  }
+  .bz-home-scope .dish-box {
+    flex-wrap: wrap;
+  }
+  .bz-home-scope .dish-box input {
+    min-width: 140px;
+  }
+  .bz-home-scope .dish-box button {
+    width: 100%;
+  }
+  .bz-home-scope .feature-card-img {
+    width: 78px;
+    height: 78px;
+    opacity: 0.9;
+  }
+  .bz-home-scope .food-opt-card {
+    width: 138px;
+    padding: 8px 8px 12px;
+  }
+  .bz-home-scope .food-opt-img-wrap {
+    width: 88px;
+    height: 88px;
+  }
+  .bz-home-scope .shop-foot {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bz-home-scope .r-stat {
+    width: 100%;
+    padding: 10px 12px;
   }
 }
 

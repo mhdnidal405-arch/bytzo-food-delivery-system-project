@@ -466,9 +466,9 @@ export function BtzProvider({ children }) {
   )
 
   const addRestaurant = useCallback(
-    async ({ name, cuisine, note }) => {
+    async ({ name, cuisine, note, image }) => {
       try {
-        const created = await restaurantService.create({ name, cuisine, note })
+        const created = await restaurantService.create({ name, cuisine, note, image })
         setRestaurants((prev) => [...prev, created])
         showToast('Restaurant added')
       } catch (err) {
@@ -493,12 +493,13 @@ export function BtzProvider({ children }) {
   )
 
   const addCategory = useCallback(
-    async ({ name, emoji }) => {
+    async ({ name, emoji, image }) => {
       if (!name.trim()) return
       try {
         const created = await categoryService.create({
           name: name.trim(),
           emoji: emoji || '🍴',
+          image: image || '',
         })
         setCategories((prev) => [...prev, created])
         showToast(`Category "${created.name}" added`)
@@ -523,7 +524,7 @@ export function BtzProvider({ children }) {
   )
 
   const addMenuItem = useCallback(
-    async ({ restName, name, desc, price, category, diet }) => {
+    async ({ restName, name, desc, price, category, diet, image }) => {
       try {
         const created = await foodService.create({
           restName,
@@ -532,6 +533,7 @@ export function BtzProvider({ children }) {
           price: Number(price),
           category: category || 'Biryani',
           diet: diet || 'unknown',
+          image: image || '',
         })
         setRestaurants((prev) =>
           prev.map((r) =>

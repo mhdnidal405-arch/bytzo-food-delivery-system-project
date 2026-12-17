@@ -148,6 +148,7 @@ export function formatStockRequest(doc) {
     category: doc.category,
     diet: doc.diet,
     desc: doc.desc,
+    image: doc.image || '',
     st: doc.st,
     at: doc.at,
   }

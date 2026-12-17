@@ -486,6 +486,7 @@ export async function resolveStockRequest(req, res, next) {
           priceMin: price,
           priceMax: price,
           isEstimate: false,
+          image: reqDoc.image || '',
           category: catDoc?._id || null,
           categoryName: reqDoc.category || 'Biryani',
           restaurant: restDoc._id,

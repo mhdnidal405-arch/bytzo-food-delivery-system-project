@@ -163,6 +163,7 @@ export async function submitOwnerStockRequest(req, res, next) {
       category,
       diet,
       desc: String(req.body.desc || rest.name).trim(),
+      image: String(req.body.image || '').trim(),
       st: 'pending',
       at: nowTime(),
       requestedBy: req.user._id,

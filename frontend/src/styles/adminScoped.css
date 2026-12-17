@@ -606,6 +606,46 @@
 .bz-portal-scope .lok .cc, .bz-portal-scope .lok .ck {stroke-dasharray:60;stroke-dashoffset:60}
 .bz-portal-scope .lcard.okk .lok .cc {animation:draw .6s ease forwards}.bz-portal-scope .lcard.okk .lok .ck {stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .35s ease forwards}
 @media(max-width:980px) {.bz-portal-scope .lwrap {grid-template-columns:1fr;gap:0;max-width:500px}.bz-portal-scope .lhero {display:none}.bz-portal-scope .lcard {justify-self:center}.bz-portal-scope .lcard>.logo {display:inline-flex;height:54px;margin-bottom:20px;box-shadow:0 0 0 1.5px rgba(167,139,250,.55),0 0 18px rgba(139,92,246,.4)}}
+@media(max-width:760px) {
+  .bz-portal-scope .wrap {padding:0 12px}
+  .bz-portal-scope .bar {gap:10px;padding:10px 0}
+  .bz-portal-scope nav {width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .bz-portal-scope nav::-webkit-scrollbar {display:none}
+  .bz-portal-scope nav button {white-space:nowrap;padding:8px 12px;font-size:13px}
+  .bz-portal-scope .who {gap:8px;padding:0 0 10px}
+  .bz-portal-scope .hero {padding:20px 16px;border-radius:18px;margin-top:16px}
+  .bz-portal-scope .hero h1 {font-size:22px}
+  .bz-portal-scope .panel {padding:16px 14px;border-radius:16px}
+  .bz-portal-scope .orders-panel {padding:16px 12px}
+  .bz-portal-scope .ph {flex-wrap:wrap}
+  .bz-portal-scope .form {grid-template-columns:1fr}
+  .bz-portal-scope .row {flex-wrap:wrap;gap:8px;padding:11px}
+  .bz-portal-scope .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bz-portal-scope .rf-lim {margin-left:0}
+  .bz-portal-scope .seg {flex-wrap:wrap;border-radius:16px}
+  .bz-portal-scope .seg button {padding:8px 12px;font-size:12.5px}
+}
+@media(max-width:480px) {
+  .bz-portal-scope .stats, .bz-portal-scope .pl {grid-template-columns:1fr}
+  .bz-portal-scope #login {padding:14px 10px}
+  .bz-portal-scope .lcard {padding:24px 16px 22px;border-radius:20px}
+  .bz-portal-scope .lcard h1 {font-size:25px}
+  .bz-portal-scope .lcard p {font-size:13.5px;margin-bottom:18px}
+  .bz-portal-scope .lroles {margin-bottom:20px}
+  .bz-portal-scope .lroles button {font-size:12.5px;gap:5px;padding:11px 2px}
+  .bz-portal-scope .lroles button svg {width:15px;height:15px}
+  .bz-portal-scope .lcard input[type=text], .bz-portal-scope .lcard input[type=password], .bz-portal-scope .lcard input[type=email], .bz-portal-scope .lcard input[type=tel] {padding:13px 12px 13px 42px;font-size:14.5px}
+  .bz-portal-scope .lcard .in svg {left:13px;width:18px;height:18px;margin-top:-9px}
+  .bz-portal-scope #lbtn {padding:14px;font-size:15.5px}
+  .bz-portal-scope .otp {gap:6px}
+  .bz-portal-scope .otp input {width:38px;height:44px;font-size:18px}
+  .bz-portal-scope .cx-ov {padding:12px}
+  .bz-portal-scope .cx-box {padding:18px 14px;border-radius:16px}
+  .bz-portal-scope .cx-acts {flex-wrap:wrap}
+  .bz-portal-scope .bill>div {padding:18px 14px;border-radius:16px}
+  .bz-portal-scope .whobox {max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+  .bz-portal-scope .nt-stack {right:10px;width:calc(100vw - 20px)}
+}
 
 
 .bz-portal-scope #app {position:fixed;inset:0;z-index:9999;overflow:auto;background:linear-gradient(160deg,var(--bg1),#f7f6fb 35%,var(--bg2))}

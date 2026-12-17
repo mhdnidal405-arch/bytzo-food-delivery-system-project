@@ -8,7 +8,7 @@ export default function DishRow({ item, showShop = true }) {
 
   const shop = restaurants.find((r) => String(r.id) === String(item.shopId) || r.name === item.rest)
   const cat = categories.find((c) => c.name === item.category)
-  const thumb = (cat && cat.image) || (shop && shop.image) || ''
+  const thumb = item.image || (cat && cat.image) || (shop && shop.image) || ''
   const qty = getItemQty(item.id)
   const shopOpen = shop ? shop.open !== false : true
   const isAvailable = item.available !== false

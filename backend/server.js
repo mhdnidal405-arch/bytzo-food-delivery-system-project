@@ -4,6 +4,7 @@ import { createApp } from './app.js'
 import { connectDB } from './config/db.js'
 import { ensureCatalogSeeded } from './utils/seed.js'
 
+
 const PORT = Number(process.env.PORT) || 5000
 
 async function startServer() {
@@ -37,7 +38,7 @@ async function startServer() {
       forceTimer.unref?.()
       server.closeAllConnections?.()
       server.close(async () => {
-        await mongoose.connection.close().catch(() => {})
+        await mongoose.connection.close().catch(() => { })
         process.exit(0)
       })
     }

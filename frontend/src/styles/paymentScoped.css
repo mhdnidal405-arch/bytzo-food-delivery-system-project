@@ -721,7 +721,7 @@
 /* Saved Addresses & Delivery Options */
 .bz-order-scope .option-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -1662,17 +1662,149 @@
 
   .bz-order-scope .bytzo-nav {
     margin-left: 0;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .bz-order-scope .bytzo-nav::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
   .bz-order-scope .bytzo-header-inner, .bz-order-scope .bytzo-main {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .bz-order-scope .bytzo-header-bar {
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .bz-order-scope .nav-pill {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .bz-order-scope .header-actions {
+    gap: 8px;
+    padding: 0 0 10px;
+  }
+  .bz-order-scope .header-search {
+    flex: 1 1 100%;
+    order: 3;
+    max-width: 100%;
+    padding: 3px 3px 3px 12px;
+    gap: 6px;
+  }
+  .bz-order-scope .hero-banner {
+    padding: 18px 14px;
+    border-radius: 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .bz-order-scope .hero-banner-text h1 {
+    font-size: 20px;
+  }
+  .bz-order-scope .hero-mode-switch {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .bz-order-scope .mode-tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .bz-order-scope .card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .bz-order-scope .card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .bz-order-scope .cart-item {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bz-order-scope .cart-item-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bz-order-scope .promo-row {
+    flex-direction: column;
+  }
+  .bz-order-scope .promo-row button {
+    width: 100%;
+  }
+  .bz-order-scope .order-status-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .bz-order-scope .eta-box {
+    width: 100%;
+    text-align: left;
+  }
+  .bz-order-scope .tracker-step {
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+  }
+  .bz-order-scope .tracker-time {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .bz-order-scope .tracker-controls {
+    flex-direction: column;
+  }
+  .bz-order-scope .tracker-controls button {
+    width: 100%;
+  }
+  .bz-order-scope .modules-grid {
+    grid-template-columns: 1fr;
+  }
+  .bz-order-scope .modal-card {
+    padding: 18px 16px;
   }
 
   .bz-order-scope .form-grid, .bz-order-scope .option-grid, .bz-order-scope .option-grid.two-col, .bz-order-scope .payment-tabs, .bz-order-scope .checkout-stepper, .bz-order-scope .receipt-meta-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .bz-order-scope .bytzo-logo-badge {
+    padding: 5px 10px;
+  }
+  .bz-order-scope .bytzo-logo-svg {
+    height: 22px;
+  }
+  .bz-order-scope .customer-chip {
+    font-size: 12px;
+    padding: 4px 10px 4px 5px;
+    max-width: calc(100% - 96px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bz-order-scope .header-search-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .bz-order-scope .restaurant-summary-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bz-order-scope .tip-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .bz-order-scope .btn-pay-primary {
+    font-size: 14px;
+    padding: 13px 14px;
   }
 }
 
