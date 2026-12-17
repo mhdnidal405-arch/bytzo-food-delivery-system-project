@@ -16,13 +16,21 @@ router.post(
   '/',
   requireAdmin,
   [
-    body('name').trim().notEmpty().withMessage('Enter a category name'),
+    body('name').trim().isLength({ min: 1, max: 80 }).withMessage('Enter a category name'),
     validateRequest,
   ],
   createCategory
 )
 
-router.put('/:id', requireAdmin, updateCategory)
+router.put(
+  '/:id',
+  requireAdmin,
+  [
+    body('name').optional().trim().isLength({ min: 1, max: 80 }).withMessage('Category name cannot be empty'),
+    validateRequest,
+  ],
+  updateCategory
+)
 router.delete('/:id', requireAdmin, deleteCategory)
 
 export default router

@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import FoodImageUpload from '../../components/FoodImageUpload'
 import { LogoutModal, LogoutOverlay, PortalLogo } from '../../components/PortalShared'
 import { useBtz } from '../../context/BtzContext'
+import { uploadService } from '../../services/uploadService'
 import {
   CX_REASONS,
+  DIET_LABELS,
   RF_REASONS,
   RIDER_STATUS_LABELS,
   STATUS_LABELS,
@@ -621,6 +623,45 @@ function RefundModal({ order, usedCount, refundLimit, onClose, onConfirm }) {
   )
 }
 
+const RESTAURANT_GROUPS = [
+  'Restaurants & Hotels',
+  'Bakeries & Cafes',
+  'Fast Food & Street',
+  'Juice & Dessert Bars',
+  'Cloud Kitchens',
+]
+
+function ConfirmDeleteModal({ target, busy, onClose, onConfirm }) {
+  if (!target) return null
+  return (
+    <div
+      className="cx-ov"
+      onClick={(e) => !busy && e.target === e.currentTarget && onClose()}
+      onKeyDown={(e) => !busy && e.key === 'Escape' && onClose()}
+    >
+      <div className="cx-box" role="dialog" aria-modal="true" aria-labelledby="delConfT">
+        <h3 id="delConfT">{target.title}</h3>
+        <p>{target.message}</p>
+        {target.warning && <div className="cx-note">{target.warning}</div>}
+        <div className="cx-acts">
+          <button className="btn ghost" type="button" disabled={busy} onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="btn"
+            type="button"
+            disabled={busy}
+            style={{ background: 'var(--bad)' }}
+            onClick={onConfirm}
+          >
+            {busy ? 'Deleting…' : target.confirmLabel || 'Delete'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function AdminDashboard({ initialTab = 'Orders' }) {
   const navigate = useNavigate()
   const {
@@ -648,10 +689,13 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
     cancelOrder,
     toggleRestaurantOpen,
     addRestaurant,
+    updateRestaurant,
     deleteRestaurant,
     addCategory,
+    updateCategory,
     deleteCategory,
     addMenuItem,
+    updateMenuItem,
     deleteMenuItem,
     toggleMenuItemAvailability,
     addRider,
@@ -684,29 +728,69 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   const [cancelTarget, setCancelTarget] = useState(null)
   const [prevStatusIdxMap, setPrevStatusIdxMap] = useState({})
 
-  // Restaurants form & delete confirm
+  // Shared delete confirmation modal & two-tap fallback for riders
   const [delKey, setDelKey] = useState(null)
-  const [newRestName, setNewRestName] = useState('')
-  const [newRestCuisine, setNewRestCuisine] = useState('')
-  const [newRestImage, setNewRestImage] = useState('')
-  const [restImgUploading, setRestImgUploading] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
 
-  // Categories form
+  // Restaurants search, filter, add & edit
+  const [restSearch, setRestSearch] = useState('')
+  const [restStatusFilter, setRestStatusFilter] = useState('all')
+  const [restGroupFilter, setRestGroupFilter] = useState('all')
+  const [newRestName, setNewRestName] = useState('')
+  const [newRestGroup, setNewRestGroup] = useState('Restaurants & Hotels')
+  const [newRestCuisine, setNewRestCuisine] = useState('')
+  const [newRestDesc, setNewRestDesc] = useState('')
+  const [newRestAddress, setNewRestAddress] = useState('')
+  const [newRestPhone, setNewRestPhone] = useState('')
+  const [newRestOpen, setNewRestOpen] = useState(true)
+  const [newRestImage, setNewRestImage] = useState('')
+  const [newRestPublicId, setNewRestPublicId] = useState('')
+  const [newRestFile, setNewRestFile] = useState(null)
+  const [restFormErr, setRestFormErr] = useState('')
+  const [restSubmitting, setRestSubmitting] = useState(false)
+  const [editRest, setEditRest] = useState(null)
+  const [editRestFile, setEditRestFile] = useState(null)
+  const [editRestErr, setEditRestErr] = useState('')
+  const [editRestBusy, setEditRestBusy] = useState(false)
+
+  // Categories search, add & edit
+  const [catSearch, setCatSearch] = useState('')
   const [newCatName, setNewCatName] = useState('')
   const [newCatEmoji, setNewCatEmoji] = useState('🍽️')
+  const [newCatDesc, setNewCatDesc] = useState('')
   const [newCatImage, setNewCatImage] = useState('')
-  const [catImgUploading, setCatImgUploading] = useState(false)
+  const [newCatPublicId, setNewCatPublicId] = useState('')
+  const [newCatFile, setNewCatFile] = useState(null)
+  const [catFormErr, setCatFormErr] = useState('')
+  const [catSubmitting, setCatSubmitting] = useState(false)
+  const [editCat, setEditCat] = useState(null)
+  const [editCatFile, setEditCatFile] = useState(null)
+  const [editCatErr, setEditCatErr] = useState('')
+  const [editCatBusy, setEditCatBusy] = useState(false)
 
-  // Menu filter & form
+  // Menu search, filters, add & edit
   const [menuRest, setMenuRest] = useState('all')
+  const [menuCatFilter, setMenuCatFilter] = useState('all')
+  const [menuStatusFilter, setMenuStatusFilter] = useState('all')
+  const [menuSearch, setMenuSearch] = useState('')
   const [menuFormRest, setMenuFormRest] = useState(restaurants[0]?.name || '')
   const [menuFormCat, setMenuFormCat] = useState(categories[0]?.name || 'Biryani')
   const [menuFormName, setMenuFormName] = useState('')
   const [menuFormDesc, setMenuFormDesc] = useState('')
   const [menuFormPrice, setMenuFormPrice] = useState('')
+  const [menuFormQty, setMenuFormQty] = useState('20')
   const [menuFormDiet, setMenuFormDiet] = useState('veg')
+  const [menuFormAvailable, setMenuFormAvailable] = useState(true)
   const [menuFormImage, setMenuFormImage] = useState('')
-  const [menuImgUploading, setMenuImgUploading] = useState(false)
+  const [menuFormPublicId, setMenuFormPublicId] = useState('')
+  const [menuFormFile, setMenuFormFile] = useState(null)
+  const [menuFormErr, setMenuFormErr] = useState('')
+  const [menuSubmitting, setMenuSubmitting] = useState(false)
+  const [editFood, setEditFood] = useState(null)
+  const [editFoodFile, setEditFoodFile] = useState(null)
+  const [editFoodErr, setEditFoodErr] = useState('')
+  const [editFoodBusy, setEditFoodBusy] = useState(false)
 
   // Delivery form & selected rider
   const [selRider, setSelRider] = useState(() => riders[0]?.id || '')
@@ -722,9 +806,38 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
   }))
   const [refundTarget, setRefundTarget] = useState(null)
 
-  const effectiveMenuFormRest = menuFormRest || restaurants[0]?.name || ''
-  const effectiveMenuFormCat = menuFormCat || categories[0]?.name || 'Biryani'
+  const effectiveMenuFormRest = useMemo(() => {
+    if (menuFormRest && restaurants.some((r) => r.name === menuFormRest)) return menuFormRest
+    return restaurants[0]?.name || ''
+  }, [menuFormRest, restaurants])
+
+  const effectiveMenuFormCat = useMemo(() => {
+    if (menuFormCat && categories.some((c) => c.name === menuFormCat)) return menuFormCat
+    return categories[0]?.name || ''
+  }, [menuFormCat, categories])
+
   const effectiveSelRider = selRider || riders[0]?.id || ''
+
+  const prepareImageForSubmit = async (pendingFile, existingUrl, existingPublicId, folder) => {
+    if (!pendingFile) {
+      return {
+        image: existingUrl || '',
+        imagePublicId: existingUrl ? existingPublicId || '' : '',
+        uploadedPublicId: '',
+      }
+    }
+    const uploaded = await uploadService.uploadImage(pendingFile, folder)
+    return {
+      image: uploaded.imageUrl,
+      imagePublicId: uploaded.publicId,
+      uploadedPublicId: uploaded.publicId,
+    }
+  }
+
+  const cleanupFailedUpload = async (uploadedPublicId) => {
+    if (!uploadedPublicId) return
+    await uploadService.deleteImage(uploadedPublicId).catch(() => {})
+  }
 
   useEffect(() => {
     setFeeForm({
@@ -844,6 +957,68 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
     })
     return map
   }, [allMenuEntries])
+
+  const restaurantGroups = useMemo(() => {
+    const set = new Set([...RESTAURANT_GROUPS, ...restaurants.map((r) => r.group).filter(Boolean)])
+    return Array.from(set)
+  }, [restaurants])
+
+  const filteredRestaurants = useMemo(() => {
+    const q = restSearch.trim().toLowerCase()
+    return restaurants.filter((r) => {
+      if (restStatusFilter === 'open' && r.open === false) return false
+      if (restStatusFilter === 'closed' && r.open !== false) return false
+      if (restGroupFilter !== 'all' && r.group !== restGroupFilter) return false
+      if (q) {
+        const hit =
+          (r.name || '').toLowerCase().includes(q) ||
+          (r.description || '').toLowerCase().includes(q) ||
+          (r.note || '').toLowerCase().includes(q) ||
+          (r.meta || '').toLowerCase().includes(q) ||
+          (r.address || '').toLowerCase().includes(q) ||
+          (r.phone || '').toLowerCase().includes(q) ||
+          (r.group || '').toLowerCase().includes(q)
+        if (!hit) return false
+      }
+      return true
+    })
+  }, [restaurants, restSearch, restStatusFilter, restGroupFilter])
+
+  const filteredCategories = useMemo(() => {
+    const q = catSearch.trim().toLowerCase()
+    if (!q) return categories
+    return categories.filter(
+      (c) =>
+        (c.name || '').toLowerCase().includes(q) ||
+        (c.description || '').toLowerCase().includes(q)
+    )
+  }, [categories, catSearch])
+
+  const filteredMenuEntries = useMemo(() => {
+    const q = menuSearch.trim().toLowerCase()
+    return allMenuEntries.filter((m) => {
+      if (menuRest !== 'all' && m.restName !== menuRest) return false
+      if (menuCatFilter !== 'all' && m.category !== menuCatFilter) return false
+      if (menuStatusFilter === 'available' && (m.available === false || m.out)) return false
+      if (menuStatusFilter === 'unavailable' && m.available !== false && !m.out) return false
+      if (menuStatusFilter === 'veg' && m.diet !== 'veg') return false
+      if (menuStatusFilter === 'nonveg' && m.diet !== 'nonveg') return false
+      if (q) {
+        const hit =
+          (m.name || '').toLowerCase().includes(q) ||
+          (m.desc || '').toLowerCase().includes(q) ||
+          (m.category || '').toLowerCase().includes(q) ||
+          (m.restName || '').toLowerCase().includes(q)
+        if (!hit) return false
+      }
+      return true
+    })
+  }, [allMenuEntries, menuRest, menuCatFilter, menuStatusFilter, menuSearch])
+
+  const filteredRestaurantNamesWithMenu = useMemo(() => {
+    const set = new Set(filteredMenuEntries.map((m) => m.restName))
+    return Array.from(set)
+  }, [filteredMenuEntries])
 
   // Revenue breakdown
   const revenueSummary = useMemo(() => {
@@ -1419,72 +1594,169 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   <div className="ico">🏪</div>
                   <div>
                     <h2>Restaurants</h2>
-                    <small>Toggle to open or close</small>
+                    <small>Search, filter, edit, open/close, or remove restaurants</small>
                   </div>
                   <span className="badge">
-                    {restaurants.filter((r) => r.open !== false).length} open
+                    {restaurants.filter((r) => r.open !== false).length} open · {restaurants.length} total
                   </span>
                 </div>
-                {restaurants.map((r) => {
-                  const n = (r.items || []).length
-                  const dKey = `r:${r.id}`
-                  return (
-                    <div key={r.id} className="row">
-                      {r.image ? (
-                        <img
-                          className="rimg"
-                          src={r.image}
-                          alt={r.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="rimg ph0" aria-hidden="true">
-                          🍽️
-                        </span>
-                      )}
-                      <div className="t">
-                        <b>{r.name}</b>
-                        <small>{r.meta}</small>
-                        {r.note && (
-                          <small style={{ display: 'block', fontStyle: 'italic' }}>
-                            {r.note}
-                          </small>
+
+                <div
+                  className="form"
+                  style={{ gridTemplateColumns: '1.4fr 1fr 1fr', marginBottom: 14 }}
+                >
+                  <label>
+                    Search restaurants
+                    <input
+                      type="search"
+                      value={restSearch}
+                      onChange={(e) => setRestSearch(e.target.value)}
+                      placeholder="Name, address, phone, description…"
+                    />
+                  </label>
+                  <label>
+                    Status
+                    <select
+                      value={restStatusFilter}
+                      onChange={(e) => setRestStatusFilter(e.target.value)}
+                    >
+                      <option value="all">All statuses</option>
+                      <option value="open">Open only</option>
+                      <option value="closed">Closed only</option>
+                    </select>
+                  </label>
+                  <label>
+                    Category / Group
+                    <select
+                      value={restGroupFilter}
+                      onChange={(e) => setRestGroupFilter(e.target.value)}
+                    >
+                      <option value="all">All groups</option>
+                      {restaurantGroups.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                {filteredRestaurants.length === 0 ? (
+                  <div className="empty">
+                    {restaurants.length === 0
+                      ? 'No restaurants in MongoDB yet. Use the form on the right to add your first restaurant.'
+                      : 'No restaurants match your current search or filter.'}
+                  </div>
+                ) : (
+                  filteredRestaurants.map((r) => {
+                    const n = (r.items || []).length
+                    return (
+                      <div key={r.id} className="row" style={{ flexWrap: 'wrap' }}>
+                        {r.image ? (
+                          <img
+                            className="rimg"
+                            src={r.image}
+                            alt={r.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="rimg ph0" aria-hidden="true">
+                            🍽️
+                          </span>
                         )}
+                        <div className="t">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <b>{r.name}</b>
+                            <span className="tg" style={{ fontSize: 11 }}>#{r.id}</span>
+                            <span className={`tg ${r.approved === false ? 'low' : ''}`} style={{ fontSize: 11 }}>
+                              {r.approved === false ? 'Pending approval' : 'Approved'}
+                            </span>
+                          </div>
+                          <small>{r.group}{r.meta ? ` · ${r.meta}` : ''}</small>
+                          {(r.description || r.note) && (
+                            <small style={{ display: 'block', fontStyle: 'italic' }}>
+                              {r.description || r.note}
+                            </small>
+                          )}
+                          {(r.address || r.phone) && (
+                            <small style={{ display: 'block' }}>
+                              {r.address ? `📍 ${r.address}` : ''}
+                              {r.address && r.phone ? ' · ' : ''}
+                              {r.phone ? `📞 ${r.phone}` : ''}
+                            </small>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          {n > 0 && (
+                            <button
+                              type="button"
+                              className="btn sm ghost"
+                              onClick={() => {
+                                setMenuRest(r.name)
+                                switchTab('Menu')
+                              }}
+                            >
+                              Menu ({n})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn sm ghost"
+                            onClick={() => {
+                              setEditRestErr('')
+                              setEditRestFile(null)
+                              setEditRest({
+                                id: r.id,
+                                _id: r._id,
+                                name: r.name || '',
+                                group: r.group || 'Restaurants & Hotels',
+                                meta: r.meta || '',
+                                description: r.description || r.note || '',
+                                note: r.note || '',
+                                address: r.address || '',
+                                phone: r.phone || '',
+                                open: r.open !== false,
+                                approved: r.approved !== false,
+                                image: r.image || '',
+                                imagePublicId: r.imagePublicId || '',
+                              })
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn sm danger"
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: 'restaurant',
+                                payload: r,
+                                title: `Delete ${r.name}?`,
+                                message: `Are you sure you want to permanently delete "${r.name}"?`,
+                                warning:
+                                  n > 0
+                                    ? `This will also delete ${n} food item(s) belonging to ${r.name}.`
+                                    : 'The restaurant and its Cloudinary image (if unused elsewhere) will be removed.',
+                                confirmLabel: 'Delete restaurant',
+                              })
+                            }
+                          >
+                            Delete
+                          </button>
+                          <label className="sw" title={r.open !== false ? 'Open' : 'Closed'}>
+                            <input
+                              type="checkbox"
+                              checked={r.open !== false}
+                              onChange={() => toggleRestaurantOpen(r.id)}
+                              aria-label={`${r.name} open`}
+                            />
+                            <i />
+                          </label>
+                        </div>
                       </div>
-                      {n > 0 && (
-                        <button
-                          type="button"
-                          className="btn sm ghost"
-                          onClick={() => {
-                            setMenuRest(r.name)
-                            switchTab('Menu')
-                          }}
-                        >
-                          View menu ({n})
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn sm"
-                        style={{ background: 'var(--bad-bg)', color: 'var(--bad)' }}
-                        onClick={() =>
-                          handleTwoTapDelete(dKey, () => deleteRestaurant(r.id))
-                        }
-                      >
-                        {delKey === dKey ? 'Tap again' : 'Delete'}
-                      </button>
-                      <label className="sw">
-                        <input
-                          type="checkbox"
-                          checked={r.open !== false}
-                          onChange={() => toggleRestaurantOpen(r.id)}
-                          aria-label={`${r.name} open`}
-                        />
-                        <i />
-                      </label>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
 
               <div className="panel">
@@ -1492,53 +1764,158 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   <div className="ico">➕</div>
                   <div>
                     <h2>Add restaurant</h2>
-                    <small>Visible in the customer app when open</small>
+                    <small>Saved in MongoDB &amp; published immediately</small>
                   </div>
                 </div>
                 <div className="form" style={{ gridTemplateColumns: '1fr' }}>
                   <label>
-                    Name
+                    Restaurant name *
                     <input
                       value={newRestName}
-                      onChange={(e) => setNewRestName(e.target.value)}
-                      placeholder="Restaurant name"
+                      onChange={(e) => {
+                        setNewRestName(e.target.value)
+                        setRestFormErr('')
+                      }}
+                      placeholder="e.g. Copper Kitchen"
+                      disabled={restSubmitting}
                     />
                   </label>
                   <label>
-                    Cuisine
+                    Category / Group
+                    <select
+                      value={newRestGroup}
+                      onChange={(e) => setNewRestGroup(e.target.value)}
+                      disabled={restSubmitting}
+                    >
+                      {restaurantGroups.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Cuisine / Tagline
                     <input
                       value={newRestCuisine}
                       onChange={(e) => setNewRestCuisine(e.target.value)}
-                      placeholder="Kerala Meals"
+                      placeholder="e.g. Biryani & Kerala Meals"
+                      disabled={restSubmitting}
                     />
+                  </label>
+                  <label>
+                    Description
+                    <input
+                      value={newRestDesc}
+                      onChange={(e) => setNewRestDesc(e.target.value)}
+                      placeholder="Short description shown to customers"
+                      disabled={restSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Address
+                    <input
+                      value={newRestAddress}
+                      onChange={(e) => setNewRestAddress(e.target.value)}
+                      placeholder="Street, area, city"
+                      disabled={restSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Phone number
+                    <input
+                      value={newRestPhone}
+                      onChange={(e) => setNewRestPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      disabled={restSubmitting}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                    <span>Open immediately</span>
+                    <span className="sw">
+                      <input
+                        type="checkbox"
+                        checked={newRestOpen}
+                        onChange={(e) => setNewRestOpen(e.target.checked)}
+                        disabled={restSubmitting}
+                      />
+                      <i />
+                    </span>
                   </label>
                   <FoodImageUpload
                     label="Restaurant image"
+                    folder="restaurants"
                     value={newRestImage}
+                    publicId={newRestPublicId}
+                    pendingFile={newRestFile}
+                    onFileSelect={setNewRestFile}
                     onChange={setNewRestImage}
-                    onUploadingChange={setRestImgUploading}
+                    onPublicIdChange={setNewRestPublicId}
+                    disabled={restSubmitting}
                   />
                 </div>
+                {restFormErr && (
+                  <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                    {restFormErr}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn lime"
-                  disabled={restImgUploading}
-                  onClick={() => {
-                    if (!newRestName.trim()) {
+                  disabled={restSubmitting}
+                  onClick={async () => {
+                    const name = newRestName.trim()
+                    if (name.length < 2) {
+                      setRestFormErr('Enter a restaurant name (at least 2 characters).')
                       showToast('Enter a restaurant name')
                       return
                     }
-                    addRestaurant({
-                      name: newRestName.trim(),
-                      cuisine: newRestCuisine.trim(),
-                      image: newRestImage,
-                    })
-                    setNewRestName('')
-                    setNewRestCuisine('')
-                    setNewRestImage('')
+                    setRestFormErr('')
+                    setRestSubmitting(true)
+                    let uploadedPublicId = ''
+                    try {
+                      const imgData = await prepareImageForSubmit(
+                        newRestFile,
+                        newRestImage,
+                        newRestPublicId,
+                        'restaurants'
+                      )
+                      uploadedPublicId = imgData.uploadedPublicId
+                      const res = await addRestaurant({
+                        name,
+                        group: newRestGroup,
+                        cuisine: newRestCuisine.trim(),
+                        description: newRestDesc.trim(),
+                        note: newRestDesc.trim() || newRestCuisine.trim(),
+                        address: newRestAddress.trim(),
+                        phone: newRestPhone.trim(),
+                        open: newRestOpen,
+                        image: imgData.image,
+                        imagePublicId: imgData.imagePublicId,
+                      })
+                      if (res.ok) {
+                        setNewRestName('')
+                        setNewRestCuisine('')
+                        setNewRestDesc('')
+                        setNewRestAddress('')
+                        setNewRestPhone('')
+                        setNewRestOpen(true)
+                        setNewRestImage('')
+                        setNewRestPublicId('')
+                        setNewRestFile(null)
+                      } else {
+                        await cleanupFailedUpload(uploadedPublicId)
+                        setRestFormErr(res.error || 'Failed to add restaurant.')
+                      }
+                    } catch (err) {
+                      await cleanupFailedUpload(uploadedPublicId)
+                      setRestFormErr(err?.message || 'Image upload failed.')
+                    } finally {
+                      setRestSubmitting(false)
+                    }
                   }}
                 >
-                  {restImgUploading ? 'Uploading image…' : 'Add restaurant'}
+                  {restSubmitting ? 'Saving restaurant…' : 'Add restaurant'}
                 </button>
               </div>
             </>
@@ -1555,40 +1932,94 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   </div>
                   <span className="badge">{categories.length} categories</span>
                 </div>
-                {categories.map((c) => {
-                  const dKey = `c:${c.name}`
-                  const dishCount = categoryCounts[c.name] || 0
-                  return (
-                    <div key={c.name} className="row">
-                      {c.image ? (
-                        <img
-                          className="rimg"
-                          src={c.image}
-                          alt={c.name}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="rimg ph0" aria-hidden="true">
-                          {c.emoji || '🍴'}
-                        </span>
-                      )}
-                      <div className="t">
-                        <b>{c.name}</b>
-                        <small>{dishCount} menu dishes</small>
+
+                <div className="form" style={{ gridTemplateColumns: '1fr', marginBottom: 14 }}>
+                  <label>
+                    Search categories
+                    <input
+                      type="search"
+                      value={catSearch}
+                      onChange={(e) => setCatSearch(e.target.value)}
+                      placeholder="Search by category name or description…"
+                    />
+                  </label>
+                </div>
+
+                {filteredCategories.length === 0 ? (
+                  <div className="empty">
+                    {categories.length === 0
+                      ? 'No food categories yet. Add one on the right to organize your menu.'
+                      : 'No categories match your search.'}
+                  </div>
+                ) : (
+                  filteredCategories.map((c) => {
+                    const dishCount = categoryCounts[c.name] || 0
+                    return (
+                      <div key={c._id || c.name} className="row" style={{ flexWrap: 'wrap' }}>
+                        {c.image ? (
+                          <img
+                            className="rimg"
+                            src={c.image}
+                            alt={c.name}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="rimg ph0" aria-hidden="true">
+                            {c.emoji || '🍴'}
+                          </span>
+                        )}
+                        <div className="t">
+                          <b>
+                            {c.emoji ? `${c.emoji} ` : ''}
+                            {c.name}
+                          </b>
+                          <small>{dishCount} menu dish{dishCount === 1 ? '' : 'es'}</small>
+                          {c.description && <small style={{ display: 'block' }}>{c.description}</small>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn sm ghost"
+                            onClick={() => {
+                              setEditCatErr('')
+                              setEditCatFile(null)
+                              setEditCat({
+                                _id: c._id,
+                                originalName: c.name,
+                                name: c.name || '',
+                                emoji: c.emoji || '🍽️',
+                                description: c.description || '',
+                                image: c.image || '',
+                                imagePublicId: c.imagePublicId || '',
+                              })
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn sm danger"
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: 'category',
+                                payload: c,
+                                title: `Delete "${c.name}"?`,
+                                message: `Remove the category "${c.name}" from Bytzo?`,
+                                warning:
+                                  dishCount > 0
+                                    ? `${dishCount} food item(s) currently use this category. You must reassign or delete them before deleting this category.`
+                                    : null,
+                                confirmLabel: 'Delete category',
+                              })
+                            }
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        className="btn sm"
-                        style={{ background: 'var(--bad-bg)', color: 'var(--bad)' }}
-                        onClick={() =>
-                          handleTwoTapDelete(dKey, () => deleteCategory(c.name))
-                        }
-                      >
-                        {delKey === dKey ? 'Tap again' : 'Delete'}
-                      </button>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
 
               <div className="panel">
@@ -1601,11 +2032,15 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                 </div>
                 <div className="form" style={{ gridTemplateColumns: '1fr' }}>
                   <label>
-                    Category name
+                    Category name *
                     <input
                       value={newCatName}
-                      onChange={(e) => setNewCatName(e.target.value)}
+                      onChange={(e) => {
+                        setNewCatName(e.target.value)
+                        setCatFormErr('')
+                      }}
                       placeholder="e.g. Seafood Specials"
+                      disabled={catSubmitting}
                     />
                   </label>
                   <label>
@@ -1614,34 +2049,83 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                       value={newCatEmoji}
                       onChange={(e) => setNewCatEmoji(e.target.value)}
                       placeholder="🍤"
+                      disabled={catSubmitting}
+                    />
+                  </label>
+                  <label>
+                    Description
+                    <input
+                      value={newCatDesc}
+                      onChange={(e) => setNewCatDesc(e.target.value)}
+                      placeholder="Short category description"
+                      disabled={catSubmitting}
                     />
                   </label>
                   <FoodImageUpload
                     label="Category image"
+                    folder="categories"
                     value={newCatImage}
+                    publicId={newCatPublicId}
+                    pendingFile={newCatFile}
+                    onFileSelect={setNewCatFile}
                     onChange={setNewCatImage}
-                    onUploadingChange={setCatImgUploading}
+                    onPublicIdChange={setNewCatPublicId}
+                    disabled={catSubmitting}
                   />
                 </div>
+                {catFormErr && (
+                  <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                    {catFormErr}
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn lime"
-                  disabled={catImgUploading}
-                  onClick={() => {
+                  disabled={catSubmitting}
+                  onClick={async () => {
                     if (!newCatName.trim()) {
+                      setCatFormErr('Enter a category name.')
                       showToast('Enter a category name')
                       return
                     }
-                    addCategory({
-                      name: newCatName.trim(),
-                      emoji: newCatEmoji.trim(),
-                      image: newCatImage,
-                    })
-                    setNewCatName('')
-                    setNewCatImage('')
+                    setCatFormErr('')
+                    setCatSubmitting(true)
+                    let uploadedPublicId = ''
+                    try {
+                      const imgData = await prepareImageForSubmit(
+                        newCatFile,
+                        newCatImage,
+                        newCatPublicId,
+                        'categories'
+                      )
+                      uploadedPublicId = imgData.uploadedPublicId
+                      const res = await addCategory({
+                        name: newCatName.trim(),
+                        emoji: newCatEmoji.trim() || '🍴',
+                        description: newCatDesc.trim(),
+                        image: imgData.image,
+                        imagePublicId: imgData.imagePublicId,
+                      })
+                      if (res.ok) {
+                        setNewCatName('')
+                        setNewCatEmoji('🍽️')
+                        setNewCatDesc('')
+                        setNewCatImage('')
+                        setNewCatPublicId('')
+                        setNewCatFile(null)
+                      } else {
+                        await cleanupFailedUpload(uploadedPublicId)
+                        setCatFormErr(res.error || 'Failed to add category.')
+                      }
+                    } catch (err) {
+                      await cleanupFailedUpload(uploadedPublicId)
+                      setCatFormErr(err?.message || 'Image upload failed.')
+                    } finally {
+                      setCatSubmitting(false)
+                    }
                   }}
                 >
-                  {catImgUploading ? 'Uploading image…' : 'Add category'}
+                  {catSubmitting ? 'Saving category…' : 'Add category'}
                 </button>
               </div>
             </>
@@ -1653,17 +2137,54 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                 <div className="ph">
                   <div className="ico">🍽️</div>
                   <div>
-                    <h2>Menu items</h2>
-                    <small>Switch off items that are sold out</small>
+                    <h2>Food &amp; Menu Items</h2>
+                    <small>Add, edit, toggle stock, or remove dishes</small>
                   </div>
                   <span className="badge">
-                    {
-                      allMenuEntries.filter(
-                        (m) => menuRest === 'all' || m.restName === menuRest
-                      ).length
-                    }{' '}
-                    items
+                    {filteredMenuEntries.length} / {allMenuEntries.length} items
                   </span>
+                </div>
+
+                <div
+                  className="form"
+                  style={{ gridTemplateColumns: '1.3fr 1fr 1fr', marginBottom: 14 }}
+                >
+                  <label>
+                    Search food items
+                    <input
+                      type="search"
+                      value={menuSearch}
+                      onChange={(e) => setMenuSearch(e.target.value)}
+                      placeholder="Dish name, description, restaurant…"
+                    />
+                  </label>
+                  <label>
+                    Category
+                    <select
+                      value={menuCatFilter}
+                      onChange={(e) => setMenuCatFilter(e.target.value)}
+                    >
+                      <option value="all">All categories</option>
+                      {categories.map((c) => (
+                        <option key={c.name} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Availability / Diet
+                    <select
+                      value={menuStatusFilter}
+                      onChange={(e) => setMenuStatusFilter(e.target.value)}
+                    >
+                      <option value="all">All items</option>
+                      <option value="available">Available only</option>
+                      <option value="unavailable">Unavailable / Out of stock</option>
+                      <option value="veg">Veg only</option>
+                      <option value="nonveg">Non-Veg only</option>
+                    </select>
+                  </label>
                 </div>
 
                 <div className="chips" role="group" aria-label="Filter menu by restaurant">
@@ -1693,75 +2214,125 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                   })}
                 </div>
 
-                {restaurantNamesWithMenu
-                  .filter((n) => menuRest === 'all' || menuRest === n)
-                  .map((n) => {
+                {filteredRestaurantNamesWithMenu.length === 0 ? (
+                  <div className="empty">
+                    {allMenuEntries.length === 0
+                      ? restaurants.length === 0
+                        ? 'Add a restaurant first in the Restaurants tab, then add food items here.'
+                        : 'No food items added yet. Use the form on the right to add your first dish.'
+                      : 'No food items match your active search or filters.'}
+                  </div>
+                ) : (
+                  filteredRestaurantNamesWithMenu.map((n) => {
                     const r = restaurants.find((x) => x.name === n) || {}
-                    const items = allMenuEntries.filter((m) => m.restName === n)
+                    const items = filteredMenuEntries.filter((m) => m.restName === n)
                     return (
                       <div key={n}>
                         <div className="mgrp">
                           {r.image && <img src={r.image} alt="" />}
                           <div>
                             <h3>{n}</h3>
-                            <small>{r.note || r.meta || ''}</small>
+                            <small>{r.description || r.note || r.meta || ''}</small>
                           </div>
                         </div>
                         {items.map((m, idx) => {
-                          const dKey = `m:${m.id}`
+                          const isAvail = m.available !== false && !m.out && Number(m.qty ?? 1) > 0
                           return (
                             <div
                               key={m.id}
                               className="row mrow in"
                               style={{
+                                flexWrap: 'wrap',
                                 animationDelay: `${Math.min(idx, 10) * 0.04}s`,
                               }}
                             >
-                              {m.image && (
+                              {m.image ? (
                                 <img
                                   className="rimg"
                                   src={m.image}
                                   alt={m.name}
                                   loading="lazy"
                                 />
+                              ) : (
+                                <span className="rimg ph0" aria-hidden="true">
+                                  🍽️
+                                </span>
                               )}
                               <div className="t">
-                                <b>{m.name}</b>
-                                {m.desc && m.desc !== n && <small>{m.desc}</small>}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                  <b>{m.name}</b>
+                                  <span className="tg" style={{ fontSize: 11 }}>{m.category}</span>
+                                  <span className="tg" style={{ fontSize: 11 }}>
+                                    {DIET_LABELS[m.diet || 'unknown']}
+                                  </span>
+                                </div>
+                                {m.desc && m.desc !== n && <small style={{ display: 'block' }}>{m.desc}</small>}
+                                <small style={{ display: 'block' }}>
+                                  Stock: <strong>{m.qty ?? 0}</strong> ·{' '}
+                                  {isAvail ? 'Available' : 'Unavailable'}
+                                </small>
                               </div>
                               <span className="price">{priceRangeText(m)}</span>
-                              <button
-                                type="button"
-                                className="btn sm"
-                                style={{
-                                  background: 'var(--bad-bg)',
-                                  color: 'var(--bad)',
-                                }}
-                                onClick={() =>
-                                  handleTwoTapDelete(dKey, () =>
-                                    deleteMenuItem(n, m.id, m.name)
-                                  )
-                                }
-                              >
-                                {delKey === dKey ? 'Tap again' : 'Delete'}
-                              </button>
-                              <label className="sw">
-                                <input
-                                  type="checkbox"
-                                  checked={m.available !== false}
-                                  onChange={() =>
-                                    toggleMenuItemAvailability(n, m.id, m.name)
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <button
+                                  type="button"
+                                  className="btn sm ghost"
+                                  onClick={() => {
+                                    setEditFoodErr('')
+                                    setEditFoodFile(null)
+                                    setEditFood({
+                                      id: m.id,
+                                      _id: m._id,
+                                      restName: m.restName,
+                                      shopId: m.shopId,
+                                      category: m.category || categories[0]?.name || '',
+                                      name: m.name || '',
+                                      desc: m.desc || '',
+                                      price: String(m.priceMin ?? m.price ?? 0),
+                                      qty: String(m.qty ?? 20),
+                                      diet: m.diet || 'unknown',
+                                      available: m.available !== false,
+                                      image: m.image || '',
+                                      imagePublicId: m.imagePublicId || '',
+                                    })
+                                  }}
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn sm danger"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      kind: 'food',
+                                      payload: { ...m, restName: n },
+                                      title: `Delete "${m.name}"?`,
+                                      message: `Remove "${m.name}" from ${n}? It will immediately disappear from the customer storefront.`,
+                                      confirmLabel: 'Delete item',
+                                    })
                                   }
-                                  aria-label={`${m.name} available`}
-                                />
-                                <i />
-                              </label>
+                                >
+                                  Delete
+                                </button>
+                                <label className="sw" title={m.available !== false ? 'Available' : 'Unavailable'}>
+                                  <input
+                                    type="checkbox"
+                                    checked={m.available !== false}
+                                    onChange={() =>
+                                      toggleMenuItemAvailability(n, m.id, m.name)
+                                    }
+                                    aria-label={`${m.name} available`}
+                                  />
+                                  <i />
+                                </label>
+                              </div>
                             </div>
                           )
                         })}
                       </div>
                     )
-                  })}
+                  })
+                )}
 
                 <p className="fnote">
                   * Estimated price, to be confirmed with the shop.
@@ -1772,109 +2343,225 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
                 <div className="ph">
                   <div className="ico">➕</div>
                   <div>
-                    <h2>Add menu item</h2>
-                    <small>Saved to this session</small>
+                    <h2>Add food / menu item</h2>
+                    <small>Saved in MongoDB &amp; synced to customer storefront</small>
                   </div>
                 </div>
-                <div className="form" style={{ gridTemplateColumns: '1fr' }}>
-                  <label>
-                    Restaurant
-                    <select
-                      value={effectiveMenuFormRest}
-                      onChange={(e) => setMenuFormRest(e.target.value)}
+                {restaurants.length === 0 ? (
+                  <div className="note">
+                    Create at least one restaurant in the{' '}
+                    <button
+                      type="button"
+                      className="btn sm ghost"
+                      onClick={() => switchTab('Restaurants')}
                     >
-                      {restaurants.map((r) => (
-                        <option key={r.id} value={r.name}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Category
-                    <select
-                      value={effectiveMenuFormCat}
-                      onChange={(e) => setMenuFormCat(e.target.value)}
+                      Restaurants tab
+                    </button>{' '}
+                    before adding food items.
+                  </div>
+                ) : (
+                  <>
+                    <div className="form" style={{ gridTemplateColumns: '1fr' }}>
+                      <label>
+                        Restaurant *
+                        <select
+                          value={effectiveMenuFormRest}
+                          onChange={(e) => setMenuFormRest(e.target.value)}
+                          disabled={menuSubmitting}
+                        >
+                          {restaurants.map((r) => (
+                            <option key={r.id} value={r.name}>
+                              {r.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Category *
+                        {categories.length > 0 ? (
+                          <select
+                            value={effectiveMenuFormCat}
+                            onChange={(e) => setMenuFormCat(e.target.value)}
+                            disabled={menuSubmitting}
+                          >
+                            {categories.map((c) => (
+                              <option key={c.name} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            value={menuFormCat}
+                            onChange={(e) => setMenuFormCat(e.target.value)}
+                            placeholder="e.g. Biryani"
+                            disabled={menuSubmitting}
+                          />
+                        )}
+                      </label>
+                      <label>
+                        Food name *
+                        <input
+                          value={menuFormName}
+                          onChange={(e) => {
+                            setMenuFormName(e.target.value)
+                            setMenuFormErr('')
+                          }}
+                          placeholder="Dish name"
+                          disabled={menuSubmitting}
+                        />
+                      </label>
+                      <label>
+                        Description
+                        <input
+                          value={menuFormDesc}
+                          onChange={(e) => setMenuFormDesc(e.target.value)}
+                          placeholder="Short description"
+                          disabled={menuSubmitting}
+                        />
+                      </label>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        <label>
+                          Price (₹) *
+                          <input
+                            type="number"
+                            step="1"
+                            min="0"
+                            value={menuFormPrice}
+                            onChange={(e) => {
+                              setMenuFormPrice(e.target.value)
+                              setMenuFormErr('')
+                            }}
+                            placeholder="180"
+                            disabled={menuSubmitting}
+                          />
+                        </label>
+                        <label>
+                          Stock quantity
+                          <input
+                            type="number"
+                            step="1"
+                            min="0"
+                            value={menuFormQty}
+                            onChange={(e) => setMenuFormQty(e.target.value)}
+                            placeholder="20"
+                            disabled={menuSubmitting}
+                          />
+                        </label>
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'end' }}>
+                        <label>
+                          Veg / Non-Veg
+                          <select
+                            value={menuFormDiet}
+                            onChange={(e) => setMenuFormDiet(e.target.value)}
+                            disabled={menuSubmitting}
+                          >
+                            <option value="veg">Veg</option>
+                            <option value="nonveg">Non-Veg</option>
+                            <option value="unknown">Ask shop</option>
+                          </select>
+                        </label>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 8 }}>
+                          <span>Available</span>
+                          <span className="sw">
+                            <input
+                              type="checkbox"
+                              checked={menuFormAvailable}
+                              onChange={(e) => setMenuFormAvailable(e.target.checked)}
+                              disabled={menuSubmitting}
+                            />
+                            <i />
+                          </span>
+                        </label>
+                      </div>
+                      <FoodImageUpload
+                        label="Food image"
+                        folder="foods"
+                        value={menuFormImage}
+                        publicId={menuFormPublicId}
+                        pendingFile={menuFormFile}
+                        onFileSelect={setMenuFormFile}
+                        onChange={setMenuFormImage}
+                        onPublicIdChange={setMenuFormPublicId}
+                        disabled={menuSubmitting}
+                      />
+                    </div>
+                    {menuFormErr && (
+                      <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                        {menuFormErr}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="btn lime"
+                      disabled={menuSubmitting}
+                      onClick={async () => {
+                        const p = parseFloat(menuFormPrice)
+                        const q = menuFormQty === '' ? 20 : parseInt(menuFormQty, 10)
+                        if (!effectiveMenuFormRest) {
+                          setMenuFormErr('Select a restaurant.')
+                          return
+                        }
+                        if (!menuFormName.trim() || Number.isNaN(p) || p < 0) {
+                          setMenuFormErr('Enter a valid food name and price (0 or greater).')
+                          showToast('Enter a name and valid price')
+                          return
+                        }
+                        if (Number.isNaN(q) || q < 0) {
+                          setMenuFormErr('Stock quantity must be 0 or greater.')
+                          return
+                        }
+                        setMenuFormErr('')
+                        setMenuSubmitting(true)
+                        let uploadedPublicId = ''
+                        try {
+                          const imgData = await prepareImageForSubmit(
+                            menuFormFile,
+                            menuFormImage,
+                            menuFormPublicId,
+                            'foods'
+                          )
+                          uploadedPublicId = imgData.uploadedPublicId
+                          const targetRest = restaurants.find((r) => r.name === effectiveMenuFormRest)
+                          const res = await addMenuItem({
+                            shopId: targetRest?.id,
+                            restName: effectiveMenuFormRest,
+                            name: menuFormName.trim(),
+                            desc: menuFormDesc.trim(),
+                            price: p,
+                            qty: q,
+                            category: effectiveMenuFormCat || 'Biryani',
+                            diet: menuFormDiet,
+                            available: menuFormAvailable,
+                            image: imgData.image,
+                            imagePublicId: imgData.imagePublicId,
+                          })
+                          if (res.ok) {
+                            setMenuFormName('')
+                            setMenuFormDesc('')
+                            setMenuFormPrice('')
+                            setMenuFormQty('20')
+                            setMenuFormAvailable(true)
+                            setMenuFormImage('')
+                            setMenuFormPublicId('')
+                            setMenuFormFile(null)
+                          } else {
+                            await cleanupFailedUpload(uploadedPublicId)
+                            setMenuFormErr(res.error || 'Failed to add item.')
+                          }
+                        } catch (err) {
+                          await cleanupFailedUpload(uploadedPublicId)
+                          setMenuFormErr(err?.message || 'Image upload failed.')
+                        } finally {
+                          setMenuSubmitting(false)
+                        }
+                      }}
                     >
-                      {categories.map((c) => (
-                        <option key={c.name} value={c.name}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Item name
-                    <input
-                      value={menuFormName}
-                      onChange={(e) => setMenuFormName(e.target.value)}
-                      placeholder="Dish name"
-                    />
-                  </label>
-                  <label>
-                    Description
-                    <input
-                      value={menuFormDesc}
-                      onChange={(e) => setMenuFormDesc(e.target.value)}
-                      placeholder="Short description"
-                    />
-                  </label>
-                  <label>
-                    Price (₹)
-                    <input
-                      type="number"
-                      step="1"
-                      min="0"
-                      value={menuFormPrice}
-                      onChange={(e) => setMenuFormPrice(e.target.value)}
-                      placeholder="180"
-                    />
-                  </label>
-                  <label>
-                    Diet
-                    <select
-                      value={menuFormDiet}
-                      onChange={(e) => setMenuFormDiet(e.target.value)}
-                    >
-                      <option value="veg">Veg</option>
-                      <option value="nonveg">Non-Veg</option>
-                      <option value="unknown">Ask shop</option>
-                    </select>
-                  </label>
-                  <FoodImageUpload
-                    label="Dish image"
-                    value={menuFormImage}
-                    onChange={setMenuFormImage}
-                    onUploadingChange={setMenuImgUploading}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="btn lime"
-                  disabled={menuImgUploading}
-                  onClick={() => {
-                    const p = parseFloat(menuFormPrice)
-                    if (!menuFormName.trim() || Number.isNaN(p)) {
-                      showToast('Enter a name and a price')
-                      return
-                    }
-                    addMenuItem({
-                      restName: effectiveMenuFormRest,
-                      name: menuFormName.trim(),
-                      desc: menuFormDesc.trim(),
-                      price: p,
-                      category: effectiveMenuFormCat,
-                      diet: menuFormDiet,
-                      image: menuFormImage,
-                    })
-                    setMenuFormName('')
-                    setMenuFormDesc('')
-                    setMenuFormPrice('')
-                    setMenuFormImage('')
-                  }}
-                >
-                  {menuImgUploading ? 'Uploading image…' : 'Add item'}
-                </button>
+                      {menuSubmitting ? 'Saving food item…' : 'Add item'}
+                    </button>
+                  </>
+                )}
               </div>
             </>
           )}
@@ -2849,6 +3536,566 @@ export default function AdminDashboard({ initialTab = 'Orders' }) {
           setRefundTarget(null)
         }}
       />
+
+      <ConfirmDeleteModal
+        target={deleteTarget}
+        busy={deleteBusy}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (!deleteTarget) return
+          setDeleteBusy(true)
+          try {
+            if (deleteTarget.kind === 'restaurant') {
+              await deleteRestaurant(deleteTarget.payload.id)
+            } else if (deleteTarget.kind === 'category') {
+              await deleteCategory(
+                deleteTarget.payload._id || deleteTarget.payload.name,
+                deleteTarget.payload.name
+              )
+            } else if (deleteTarget.kind === 'food') {
+              await deleteMenuItem(
+                deleteTarget.payload.restName,
+                deleteTarget.payload.id,
+                deleteTarget.payload.name
+              )
+            }
+            setDeleteTarget(null)
+          } finally {
+            setDeleteBusy(false)
+          }
+        }}
+      />
+
+      {editRest && (
+        <div
+          className="cx-ov"
+          onClick={(e) => !editRestBusy && e.target === e.currentTarget && setEditRest(null)}
+          onKeyDown={(e) => !editRestBusy && e.key === 'Escape' && setEditRest(null)}
+        >
+          <div
+            className="cx-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editRestT"
+            style={{ maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <h3 id="editRestT">Edit Restaurant</h3>
+            <p>Update details or replace the Cloudinary store photo.</p>
+            <div className="form" style={{ gridTemplateColumns: '1fr' }}>
+              <label>
+                Restaurant name *
+                <input
+                  value={editRest.name}
+                  onChange={(e) => {
+                    setEditRest((prev) => ({ ...prev, name: e.target.value }))
+                    setEditRestErr('')
+                  }}
+                  disabled={editRestBusy}
+                />
+              </label>
+              <label>
+                Category / Group
+                <select
+                  value={editRest.group}
+                  onChange={(e) => setEditRest((prev) => ({ ...prev, group: e.target.value }))}
+                  disabled={editRestBusy}
+                >
+                  {restaurantGroups.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Meta / Cuisine tag
+                <input
+                  value={editRest.meta}
+                  onChange={(e) => setEditRest((prev) => ({ ...prev, meta: e.target.value }))}
+                  disabled={editRestBusy}
+                />
+              </label>
+              <label>
+                Description
+                <input
+                  value={editRest.description}
+                  onChange={(e) =>
+                    setEditRest((prev) => ({ ...prev, description: e.target.value, note: e.target.value }))
+                  }
+                  disabled={editRestBusy}
+                />
+              </label>
+              <label>
+                Address
+                <input
+                  value={editRest.address}
+                  onChange={(e) => setEditRest((prev) => ({ ...prev, address: e.target.value }))}
+                  disabled={editRestBusy}
+                />
+              </label>
+              <label>
+                Phone number
+                <input
+                  value={editRest.phone}
+                  onChange={(e) => setEditRest((prev) => ({ ...prev, phone: e.target.value }))}
+                  disabled={editRestBusy}
+                />
+              </label>
+              <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span>Open for orders</span>
+                  <span className="sw">
+                    <input
+                      type="checkbox"
+                      checked={editRest.open}
+                      onChange={(e) => setEditRest((prev) => ({ ...prev, open: e.target.checked }))}
+                      disabled={editRestBusy}
+                    />
+                    <i />
+                  </span>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span>Approved</span>
+                  <span className="sw">
+                    <input
+                      type="checkbox"
+                      checked={editRest.approved}
+                      onChange={(e) =>
+                        setEditRest((prev) => ({ ...prev, approved: e.target.checked }))
+                      }
+                      disabled={editRestBusy}
+                    />
+                    <i />
+                  </span>
+                </label>
+              </div>
+              <FoodImageUpload
+                label="Restaurant image"
+                folder="restaurants"
+                value={editRest.image}
+                publicId={editRest.imagePublicId}
+                pendingFile={editRestFile}
+                onFileSelect={setEditRestFile}
+                onChange={(url) => setEditRest((prev) => ({ ...prev, image: url }))}
+                onPublicIdChange={(pid) =>
+                  setEditRest((prev) => ({ ...prev, imagePublicId: pid }))
+                }
+                disabled={editRestBusy}
+              />
+            </div>
+            {editRestErr && (
+              <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                {editRestErr}
+              </div>
+            )}
+            <div className="cx-acts">
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={editRestBusy}
+                onClick={() => setEditRest(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn lime"
+                type="button"
+                disabled={editRestBusy}
+                onClick={async () => {
+                  if (!editRest.name.trim() || editRest.name.trim().length < 2) {
+                    setEditRestErr('Restaurant name must be at least 2 characters.')
+                    return
+                  }
+                  setEditRestErr('')
+                  setEditRestBusy(true)
+                  let uploadedPublicId = ''
+                  try {
+                    const imgData = await prepareImageForSubmit(
+                      editRestFile,
+                      editRest.image,
+                      editRest.imagePublicId,
+                      'restaurants'
+                    )
+                    uploadedPublicId = imgData.uploadedPublicId
+                    const res = await updateRestaurant(editRest.id, {
+                      name: editRest.name.trim(),
+                      group: editRest.group,
+                      meta: editRest.meta.trim(),
+                      description: editRest.description.trim(),
+                      note: editRest.description.trim(),
+                      address: editRest.address.trim(),
+                      phone: editRest.phone.trim(),
+                      open: editRest.open,
+                      approved: editRest.approved,
+                      image: imgData.image,
+                      imagePublicId: imgData.imagePublicId,
+                    })
+                    if (res.ok) {
+                      setEditRest(null)
+                      setEditRestFile(null)
+                    } else {
+                      await cleanupFailedUpload(uploadedPublicId)
+                      setEditRestErr(res.error || 'Failed to update restaurant.')
+                    }
+                  } catch (err) {
+                    await cleanupFailedUpload(uploadedPublicId)
+                    setEditRestErr(err?.message || 'Image upload failed.')
+                  } finally {
+                    setEditRestBusy(false)
+                  }
+                }}
+              >
+                {editRestBusy ? 'Saving…' : 'Save changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editCat && (
+        <div
+          className="cx-ov"
+          onClick={(e) => !editCatBusy && e.target === e.currentTarget && setEditCat(null)}
+          onKeyDown={(e) => !editCatBusy && e.key === 'Escape' && setEditCat(null)}
+        >
+          <div
+            className="cx-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editCatT"
+            style={{ maxWidth: 500, maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <h3 id="editCatT">Edit Category</h3>
+            <p>Renaming a category automatically updates linked food items.</p>
+            <div className="form" style={{ gridTemplateColumns: '1fr' }}>
+              <label>
+                Category name *
+                <input
+                  value={editCat.name}
+                  onChange={(e) => {
+                    setEditCat((prev) => ({ ...prev, name: e.target.value }))
+                    setEditCatErr('')
+                  }}
+                  disabled={editCatBusy}
+                />
+              </label>
+              <label>
+                Emoji icon
+                <input
+                  value={editCat.emoji}
+                  onChange={(e) => setEditCat((prev) => ({ ...prev, emoji: e.target.value }))}
+                  disabled={editCatBusy}
+                />
+              </label>
+              <label>
+                Description
+                <input
+                  value={editCat.description}
+                  onChange={(e) =>
+                    setEditCat((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  disabled={editCatBusy}
+                />
+              </label>
+              <FoodImageUpload
+                label="Category image"
+                folder="categories"
+                value={editCat.image}
+                publicId={editCat.imagePublicId}
+                pendingFile={editCatFile}
+                onFileSelect={setEditCatFile}
+                onChange={(url) => setEditCat((prev) => ({ ...prev, image: url }))}
+                onPublicIdChange={(pid) =>
+                  setEditCat((prev) => ({ ...prev, imagePublicId: pid }))
+                }
+                disabled={editCatBusy}
+              />
+            </div>
+            {editCatErr && (
+              <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                {editCatErr}
+              </div>
+            )}
+            <div className="cx-acts">
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={editCatBusy}
+                onClick={() => setEditCat(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn lime"
+                type="button"
+                disabled={editCatBusy}
+                onClick={async () => {
+                  if (!editCat.name.trim()) {
+                    setEditCatErr('Category name cannot be empty.')
+                    return
+                  }
+                  setEditCatErr('')
+                  setEditCatBusy(true)
+                  let uploadedPublicId = ''
+                  try {
+                    const imgData = await prepareImageForSubmit(
+                      editCatFile,
+                      editCat.image,
+                      editCat.imagePublicId,
+                      'categories'
+                    )
+                    uploadedPublicId = imgData.uploadedPublicId
+                    const res = await updateCategory(editCat._id || editCat.originalName, {
+                      name: editCat.name.trim(),
+                      emoji: editCat.emoji.trim() || '🍴',
+                      description: editCat.description.trim(),
+                      image: imgData.image,
+                      imagePublicId: imgData.imagePublicId,
+                    })
+                    if (res.ok) {
+                      setEditCat(null)
+                      setEditCatFile(null)
+                    } else {
+                      await cleanupFailedUpload(uploadedPublicId)
+                      setEditCatErr(res.error || 'Failed to update category.')
+                    }
+                  } catch (err) {
+                    await cleanupFailedUpload(uploadedPublicId)
+                    setEditCatErr(err?.message || 'Image upload failed.')
+                  } finally {
+                    setEditCatBusy(false)
+                  }
+                }}
+              >
+                {editCatBusy ? 'Saving…' : 'Save changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editFood && (
+        <div
+          className="cx-ov"
+          onClick={(e) => !editFoodBusy && e.target === e.currentTarget && setEditFood(null)}
+          onKeyDown={(e) => !editFoodBusy && e.key === 'Escape' && setEditFood(null)}
+        >
+          <div
+            className="cx-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editFoodT"
+            style={{ maxWidth: 560, maxHeight: '90vh', overflowY: 'auto' }}
+          >
+            <h3 id="editFoodT">Edit Food Item</h3>
+            <p>Update pricing, stock, category, restaurant, or replace its Cloudinary image.</p>
+            <div className="form" style={{ gridTemplateColumns: '1fr' }}>
+              <label>
+                Restaurant *
+                <select
+                  value={editFood.restName}
+                  onChange={(e) => {
+                    const nextRest = restaurants.find((r) => r.name === e.target.value)
+                    setEditFood((prev) => ({
+                      ...prev,
+                      restName: e.target.value,
+                      shopId: nextRest?.id ?? prev.shopId,
+                    }))
+                  }}
+                  disabled={editFoodBusy}
+                >
+                  {restaurants.map((r) => (
+                    <option key={r.id} value={r.name}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Category *
+                {categories.length > 0 ? (
+                  <select
+                    value={editFood.category}
+                    onChange={(e) => setEditFood((prev) => ({ ...prev, category: e.target.value }))}
+                    disabled={editFoodBusy}
+                  >
+                    {categories.map((c) => (
+                      <option key={c.name} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    value={editFood.category}
+                    onChange={(e) => setEditFood((prev) => ({ ...prev, category: e.target.value }))}
+                    disabled={editFoodBusy}
+                  />
+                )}
+              </label>
+              <label>
+                Food name *
+                <input
+                  value={editFood.name}
+                  onChange={(e) => {
+                    setEditFood((prev) => ({ ...prev, name: e.target.value }))
+                    setEditFoodErr('')
+                  }}
+                  disabled={editFoodBusy}
+                />
+              </label>
+              <label>
+                Description
+                <input
+                  value={editFood.desc}
+                  onChange={(e) => setEditFood((prev) => ({ ...prev, desc: e.target.value }))}
+                  disabled={editFoodBusy}
+                />
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <label>
+                  Price (₹) *
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={editFood.price}
+                    onChange={(e) => {
+                      setEditFood((prev) => ({ ...prev, price: e.target.value }))
+                      setEditFoodErr('')
+                    }}
+                    disabled={editFoodBusy}
+                  />
+                </label>
+                <label>
+                  Stock quantity
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={editFood.qty}
+                    onChange={(e) => setEditFood((prev) => ({ ...prev, qty: e.target.value }))}
+                    disabled={editFoodBusy}
+                  />
+                </label>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 12, alignItems: 'end' }}>
+                <label>
+                  Veg / Non-Veg
+                  <select
+                    value={editFood.diet}
+                    onChange={(e) => setEditFood((prev) => ({ ...prev, diet: e.target.value }))}
+                    disabled={editFoodBusy}
+                  >
+                    <option value="veg">Veg</option>
+                    <option value="nonveg">Non-Veg</option>
+                    <option value="unknown">Ask shop</option>
+                  </select>
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 8 }}>
+                  <span>Available</span>
+                  <span className="sw">
+                    <input
+                      type="checkbox"
+                      checked={editFood.available}
+                      onChange={(e) =>
+                        setEditFood((prev) => ({ ...prev, available: e.target.checked }))
+                      }
+                      disabled={editFoodBusy}
+                    />
+                    <i />
+                  </span>
+                </label>
+              </div>
+              <FoodImageUpload
+                label="Food image"
+                folder="foods"
+                value={editFood.image}
+                publicId={editFood.imagePublicId}
+                pendingFile={editFoodFile}
+                onFileSelect={setEditFoodFile}
+                onChange={(url) => setEditFood((prev) => ({ ...prev, image: url }))}
+                onPublicIdChange={(pid) =>
+                  setEditFood((prev) => ({ ...prev, imagePublicId: pid }))
+                }
+                disabled={editFoodBusy}
+              />
+            </div>
+            {editFoodErr && (
+              <div className="cx-err" style={{ display: 'block', marginBottom: 12 }} role="alert">
+                {editFoodErr}
+              </div>
+            )}
+            <div className="cx-acts">
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={editFoodBusy}
+                onClick={() => setEditFood(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn lime"
+                type="button"
+                disabled={editFoodBusy}
+                onClick={async () => {
+                  const p = parseFloat(editFood.price)
+                  const q = parseInt(editFood.qty, 10)
+                  if (!editFood.name.trim() || Number.isNaN(p) || p < 0) {
+                    setEditFoodErr('Enter a valid food name and price.')
+                    return
+                  }
+                  if (Number.isNaN(q) || q < 0) {
+                    setEditFoodErr('Stock quantity must be 0 or greater.')
+                    return
+                  }
+                  setEditFoodErr('')
+                  setEditFoodBusy(true)
+                  let uploadedPublicId = ''
+                  try {
+                    const imgData = await prepareImageForSubmit(
+                      editFoodFile,
+                      editFood.image,
+                      editFood.imagePublicId,
+                      'foods'
+                    )
+                    uploadedPublicId = imgData.uploadedPublicId
+                    const targetRest = restaurants.find((r) => r.name === editFood.restName)
+                    const res = await updateMenuItem(editFood.id, {
+                      shopId: targetRest?.id ?? editFood.shopId,
+                      restName: editFood.restName,
+                      category: editFood.category,
+                      name: editFood.name.trim(),
+                      desc: editFood.desc.trim(),
+                      price: p,
+                      qty: q,
+                      diet: editFood.diet,
+                      available: editFood.available,
+                      image: imgData.image,
+                      imagePublicId: imgData.imagePublicId,
+                    })
+                    if (res.ok) {
+                      setEditFood(null)
+                      setEditFoodFile(null)
+                    } else {
+                      await cleanupFailedUpload(uploadedPublicId)
+                      setEditFoodErr(res.error || 'Failed to update food item.')
+                    }
+                  } catch (err) {
+                    await cleanupFailedUpload(uploadedPublicId)
+                    setEditFoodErr(err?.message || 'Image upload failed.')
+                  } finally {
+                    setEditFoodBusy(false)
+                  }
+                }}
+              >
+                {editFoodBusy ? 'Saving…' : 'Save changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <LogoutModal
         open={logoutModalOpen}

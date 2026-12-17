@@ -4,7 +4,9 @@ export const restaurantService = {
   async getAll(params = {}) {
     const qs = new URLSearchParams()
     if (params.q) qs.set('q', params.q)
-    if (params.open) qs.set('open', 'true')
+    if (params.open !== undefined) qs.set('open', String(params.open))
+    if (params.group) qs.set('group', params.group)
+    if (params.approved !== undefined) qs.set('approved', String(params.approved))
     const suffix = qs.toString() ? `?${qs.toString()}` : ''
     const data = await apiRequest(`/restaurants${suffix}`)
     return data.restaurants || []

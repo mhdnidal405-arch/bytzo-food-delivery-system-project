@@ -44,7 +44,11 @@ export default function CategoriesPage() {
           ...item,
           shopId: shop.id,
           rest: shop.name,
-          available: item.available !== false && !(inv && inv.out),
+          available:
+            item.available !== false &&
+            !item.out &&
+            !(inv && inv.out) &&
+            (item.qty === undefined || Number(item.qty) > 0),
         })
       })
     })

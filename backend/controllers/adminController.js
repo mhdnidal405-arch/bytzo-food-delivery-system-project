@@ -327,12 +327,32 @@ export async function deleteRider(req, res, next) {
   }
 }
 
+const DEFAULT_METHODS_META = {
+  UPI: { meta: 'Google Pay, PhonePe, Paytm, BHIM', on: true, sortOrder: 1 },
+  Cards: { meta: 'Visa, Mastercard, RuPay', on: true, sortOrder: 2 },
+  Wallets: { meta: 'Paytm, Amazon Pay, PhonePe wallet', on: true, sortOrder: 3 },
+  'Net Banking': { meta: 'All major Indian banks', on: false, sortOrder: 4 },
+  'Cash on Delivery': { meta: 'Pay the delivery partner in cash', on: true, sortOrder: 5 },
+}
+
 export async function togglePaymentMethod(req, res, next) {
   try {
     const idParam = String(req.params.id || '')
-    const method = /^[0-9a-fA-F]{24}$/.test(idParam)
+    const decodedName = decodeURIComponent(idParam)
+    let method = /^[0-9a-fA-F]{24}$/.test(idParam)
       ? await PaymentMethod.findById(idParam)
-      : await PaymentMethod.findOne({ name: decodeURIComponent(idParam) })
+      : await PaymentMethod.findOne({ name: decodedName })
+
+    if (!method && DEFAULT_METHODS_META[decodedName]) {
+      const def = DEFAULT_METHODS_META[decodedName]
+      method = await PaymentMethod.create({
+        name: decodedName,
+        meta: def.meta,
+        on: !def.on,
+        sortOrder: def.sortOrder,
+      })
+      return res.json({ success: true, method: formatPaymentMethod(method) })
+    }
 
     if (!method) {
       return res.status(404).json({ success: false, message: 'Payment method not found.' })
@@ -487,6 +507,7 @@ export async function resolveStockRequest(req, res, next) {
           priceMax: price,
           isEstimate: false,
           image: reqDoc.image || '',
+          imagePublicId: reqDoc.imagePublicId || '',
           category: catDoc?._id || null,
           categoryName: reqDoc.category || 'Biryani',
           restaurant: restDoc._id,

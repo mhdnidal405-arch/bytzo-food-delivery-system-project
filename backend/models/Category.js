@@ -18,6 +18,10 @@ const categorySchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    imagePublicId: {
+      type: String,
+      default: '',
+    },
     description: {
       type: String,
       trim: true,

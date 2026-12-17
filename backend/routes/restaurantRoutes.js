@@ -19,13 +19,25 @@ router.post(
   '/',
   requireAdmin,
   [
-    body('name').trim().notEmpty().withMessage('Enter a restaurant name'),
+    body('name').trim().isLength({ min: 2, max: 120 }).withMessage('Enter a restaurant name (2-120 characters)'),
+    body('open').optional().isBoolean().withMessage('Open status must be a boolean'),
+    body('approved').optional().isBoolean().withMessage('Approved status must be a boolean'),
     validateRequest,
   ],
   createRestaurant
 )
 
-router.put('/:id', requireAdmin, updateRestaurant)
+router.put(
+  '/:id',
+  requireAdmin,
+  [
+    body('name').optional().trim().isLength({ min: 2, max: 120 }).withMessage('Restaurant name must be 2-120 characters'),
+    body('open').optional().isBoolean().withMessage('Open status must be a boolean'),
+    body('approved').optional().isBoolean().withMessage('Approved status must be a boolean'),
+    validateRequest,
+  ],
+  updateRestaurant
+)
 router.patch('/:id/toggle-open', requireAdminOrOwner, toggleRestaurantOpen)
 router.delete('/:id', requireAdmin, deleteRestaurant)
 

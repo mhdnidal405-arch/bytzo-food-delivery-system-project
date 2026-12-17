@@ -680,3 +680,5 @@
 @keyframes lmq {to{transform:translateX(-50%)}}
 
 .bz-portal-scope .otp {display:flex;gap:8px;justify-content:center;margin:16px 0 6px}.bz-portal-scope .otp input {width:44px;height:52px;text-align:center;font-size:22px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:0}.bz-portal-scope .otp input:focus {outline:0;border-color:var(--lime);box-shadow:0 0 0 4px rgba(132,226,43,.25)}
+.bz-portal-scope .cx-box .form select {margin-bottom:0}
+.bz-portal-scope .btn[disabled] {opacity:.6;cursor:not-allowed}

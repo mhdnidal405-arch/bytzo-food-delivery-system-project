@@ -2,7 +2,6 @@ import 'dotenv/config'
 import mongoose from 'mongoose'
 import { createApp } from './app.js'
 import { connectDB } from './config/db.js'
-import { ensureCatalogSeeded } from './utils/seed.js'
 
 
 const PORT = Number(process.env.PORT) || 5000
@@ -10,9 +9,6 @@ const PORT = Number(process.env.PORT) || 5000
 async function startServer() {
   try {
     await connectDB(process.env.MONGODB_URI)
-
-    // Populate initial catalog collections idempotently if empty (never overwrites existing records)
-    await ensureCatalogSeeded()
 
     const app = createApp()
     const server = app.listen(PORT, () => {

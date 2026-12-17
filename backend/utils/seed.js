@@ -12,6 +12,7 @@ import PlatformSettings from '../models/PlatformSettings.js'
 import Restaurant from '../models/Restaurant.js'
 import Rider from '../models/Rider.js'
 import User from '../models/User.js'
+import { ensureAdminAccount } from './resetDb.js'
 
 const CATEGORY_EMOJI = {
   Biryani: '🍛',
@@ -316,20 +317,13 @@ async function seedUsersFromEnv() {
   if (adminPassword) {
     const adminUsername = (process.env.SEED_ADMIN_USERNAME || 'admin').trim().toLowerCase()
     const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@bytzo.local').trim().toLowerCase()
-    const existingAdmin = await User.findOne({
-      role: 'admin',
-      $or: [{ username: adminUsername }, { email: adminEmail }],
-    }).lean()
-    if (!existingAdmin) {
-      const passwordHash = await bcrypt.hash(adminPassword, 10)
-      await User.create({
-        name: 'Admin',
-        username: adminUsername,
-        email: adminEmail,
-        passwordHash,
-        role: 'admin',
-        status: 'active',
-      })
+    const res = await ensureAdminAccount({
+      username: adminUsername,
+      email: adminEmail,
+      password: adminPassword,
+      name: 'Admin',
+    })
+    if (res.created) {
       console.log(`[Seed] Created admin user "${adminUsername}"`)
     }
   }

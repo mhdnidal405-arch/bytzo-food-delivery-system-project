@@ -65,6 +65,11 @@ const stockRequestSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    imagePublicId: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     st: {
       type: String,
       enum: ['pending', 'ok', 'no'],

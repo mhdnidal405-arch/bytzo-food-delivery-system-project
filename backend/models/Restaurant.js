@@ -39,6 +39,10 @@ const restaurantSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    imagePublicId: {
+      type: String,
+      default: '',
+    },
     address: {
       type: String,
       trim: true,

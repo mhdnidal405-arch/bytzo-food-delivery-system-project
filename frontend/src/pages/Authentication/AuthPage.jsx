@@ -700,9 +700,17 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 </div>
                 <div className="lpr-m">
                   <div>
-                    {restTicker.map((r, idx) => (
-                      <span key={`${r.name}-${idx}`}>🍽️ {r.name}</span>
-                    ))}
+                    {restTicker.length > 0 ? (
+                      restTicker.map((r, idx) => (
+                        <span key={`${r.name}-${idx}`}>🍽️ {r.name}</span>
+                      ))
+                    ) : (
+                      <>
+                        <span>🍽️ Fresh Local Kitchens</span>
+                        <span>🍛 Hot Meals</span>
+                        <span>🛵 Fast Delivery</span>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div className="lpr-st">

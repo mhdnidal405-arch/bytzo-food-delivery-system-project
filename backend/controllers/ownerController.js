@@ -164,6 +164,7 @@ export async function submitOwnerStockRequest(req, res, next) {
       diet,
       desc: String(req.body.desc || rest.name).trim(),
       image: String(req.body.image || '').trim(),
+      imagePublicId: String(req.body.imagePublicId || req.body.publicId || '').trim(),
       st: 'pending',
       at: nowTime(),
       requestedBy: req.user._id,

@@ -18,6 +18,7 @@ export function formatFoodItem(doc) {
     isEstimate: Boolean(doc.isEstimate),
     diet: doc.diet || 'unknown',
     image: doc.image || '',
+    imagePublicId: doc.imagePublicId || '',
     available: doc.available !== false,
     qty: doc.qty ?? 20,
     out: Boolean(doc.out),
@@ -35,6 +36,7 @@ export function formatRestaurant(doc, items = []) {
     note: doc.note || '',
     description: doc.description || '',
     image: doc.image || '',
+    imagePublicId: doc.imagePublicId || '',
     address: doc.address || '',
     phone: doc.phone || '',
     open: doc.open !== false,
@@ -51,6 +53,7 @@ export function formatCategory(doc) {
     name: doc.name,
     emoji: doc.emoji || '🍴',
     image: doc.image || '',
+    imagePublicId: doc.imagePublicId || '',
     description: doc.description || '',
   }
 }
@@ -149,6 +152,7 @@ export function formatStockRequest(doc) {
     diet: doc.diet,
     desc: doc.desc,
     image: doc.image || '',
+    imagePublicId: doc.imagePublicId || '',
     st: doc.st,
     at: doc.at,
   }

@@ -292,31 +292,54 @@ export function BtzProvider({ children }) {
     [cart]
   )
 
-  const addToCart = useCallback((item, delta = 1) => {
-    setCart((prev) => {
-      const existing = prev.find((c) => c.id === item.id)
-      if (existing) {
-        const nextQty = existing.qty + delta
-        if (nextQty <= 0) return prev.filter((c) => c.id !== item.id)
-        return prev.map((c) => (c.id === item.id ? { ...c, qty: nextQty } : c))
+  const addToCart = useCallback(
+    (item, delta = 1) => {
+      if (delta > 0) {
+        const shop = restaurants.find(
+          (r) => String(r.id) === String(item.shopId) || r.name === (item.rest || item.restName)
+        )
+        if (shop && shop.open === false) {
+          showToast(`${shop.name} is currently closed`)
+          return
+        }
+        const liveItem = shop?.items?.find((i) => String(i.id) === String(item.id))
+        const target = liveItem || item
+        if (
+          target.available === false ||
+          target.out ||
+          (target.qty !== undefined && Number(target.qty) <= 0)
+        ) {
+          showToast(`${target.name || 'This item'} is currently unavailable`)
+          return
+        }
       }
-      if (delta <= 0) return prev
-      const price = item.price ?? item.priceMin ?? 0
-      return [
-        ...prev,
-        {
-          id: item.id,
-          name: item.name,
-          note: item.note || item.desc || item.restName || item.rest || 'Freshly prepared',
-          price,
-          qty: delta,
-          icon: item.icon || '🍽️',
-          shopId: item.shopId,
-          rest: item.rest || item.restName,
-        },
-      ]
-    })
-  }, [])
+
+      setCart((prev) => {
+        const existing = prev.find((c) => c.id === item.id)
+        if (existing) {
+          const nextQty = existing.qty + delta
+          if (nextQty <= 0) return prev.filter((c) => c.id !== item.id)
+          return prev.map((c) => (c.id === item.id ? { ...c, qty: nextQty } : c))
+        }
+        if (delta <= 0) return prev
+        const price = item.price ?? item.priceMin ?? 0
+        return [
+          ...prev,
+          {
+            id: item.id,
+            name: item.name,
+            note: item.note || item.desc || item.restName || item.rest || 'Freshly prepared',
+            price,
+            qty: delta,
+            icon: item.icon || '🍽️',
+            shopId: item.shopId,
+            rest: item.rest || item.restName,
+          },
+        ]
+      })
+    },
+    [restaurants, showToast]
+  )
 
   const updateCartQty = useCallback((id, delta) => {
     setCart((prev) =>
@@ -458,135 +481,190 @@ export function BtzProvider({ children }) {
         const updated = await restaurantService.toggleOpen(shopId)
         setRestaurants((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))
         showToast(updated.open ? `${updated.name} opened` : `${updated.name} closed`)
+        return { ok: true, restaurant: updated }
       } catch (err) {
-        showToast(err.message || 'Failed to update restaurant status')
+        const msg = err.message || 'Failed to update restaurant status'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
     [showToast]
   )
 
   const addRestaurant = useCallback(
-    async ({ name, cuisine, note, image }) => {
+    async (payload) => {
       try {
-        const created = await restaurantService.create({ name, cuisine, note, image })
-        setRestaurants((prev) => [...prev, created])
-        showToast('Restaurant added')
+        const created = await restaurantService.create(payload)
+        await loadPublicCatalog()
+        showToast(`${created.name} added`)
+        return { ok: true, restaurant: created }
       } catch (err) {
-        showToast(err.message || 'Failed to add restaurant')
+        const msg = err.message || 'Failed to add restaurant'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
+  )
+
+  const updateRestaurant = useCallback(
+    async (id, payload) => {
+      try {
+        const updated = await restaurantService.update(id, payload)
+        await loadPublicCatalog()
+        showToast(`${updated.name} updated`)
+        return { ok: true, restaurant: updated }
+      } catch (err) {
+        const msg = err.message || 'Failed to update restaurant'
+        showToast(msg)
+        return { ok: false, error: msg }
+      }
+    },
+    [loadPublicCatalog, showToast]
   )
 
   const deleteRestaurant = useCallback(
     async (shopId) => {
       try {
-        const target = restaurants.find((r) => r.id === shopId)
+        const target = restaurants.find((r) => r.id === shopId || r._id === shopId)
         await restaurantService.remove(shopId)
-        setRestaurants((prev) => prev.filter((r) => r.id !== shopId))
+        await loadPublicCatalog()
         if (target) showToast(`${target.name} deleted`)
+        return { ok: true }
       } catch (err) {
-        showToast(err.message || 'Failed to delete restaurant')
+        const msg = err.message || 'Failed to delete restaurant'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [restaurants, showToast]
+    [loadPublicCatalog, restaurants, showToast]
   )
 
   const addCategory = useCallback(
-    async ({ name, emoji, image }) => {
-      if (!name.trim()) return
+    async ({ name, emoji, image, imagePublicId, description }) => {
+      if (!name?.trim()) return { ok: false, error: 'Category name is required' }
       try {
         const created = await categoryService.create({
           name: name.trim(),
           emoji: emoji || '🍴',
           image: image || '',
+          imagePublicId: imagePublicId || '',
+          description: description || '',
         })
-        setCategories((prev) => [...prev, created])
+        await loadPublicCatalog()
         showToast(`Category "${created.name}" added`)
+        return { ok: true, category: created }
       } catch (err) {
-        showToast(err.message || 'Failed to add category')
+        const msg = err.message || 'Failed to add category'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
+  )
+
+  const updateCategory = useCallback(
+    async (id, payload) => {
+      try {
+        const updated = await categoryService.update(id, payload)
+        await loadPublicCatalog()
+        showToast(`Category "${updated.name}" updated`)
+        return { ok: true, category: updated }
+      } catch (err) {
+        const msg = err.message || 'Failed to update category'
+        showToast(msg)
+        return { ok: false, error: msg }
+      }
+    },
+    [loadPublicCatalog, showToast]
   )
 
   const deleteCategory = useCallback(
-    async (catName) => {
+    async (catIdentifier, catLabel) => {
       try {
-        await categoryService.remove(catName)
-        setCategories((prev) => prev.filter((c) => c.name !== catName))
-        showToast(`Category "${catName}" removed`)
+        await categoryService.remove(catIdentifier)
+        await loadPublicCatalog()
+        showToast(`Category "${catLabel || catIdentifier}" removed`)
+        return { ok: true }
       } catch (err) {
-        showToast(err.message || 'Failed to delete category')
+        const msg = err.message || 'Failed to delete category'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
   )
 
   const addMenuItem = useCallback(
-    async ({ restName, name, desc, price, category, diet, image }) => {
+    async (payload) => {
       try {
         const created = await foodService.create({
-          restName,
-          name,
-          desc,
-          price: Number(price),
-          category: category || 'Biryani',
-          diet: diet || 'unknown',
-          image: image || '',
+          ...payload,
+          price: Number(payload.price),
+          qty: payload.qty !== undefined && payload.qty !== '' ? Number(payload.qty) : 20,
+          category: payload.category || 'Biryani',
+          diet: payload.diet || 'unknown',
+          image: payload.image || '',
+          imagePublicId: payload.imagePublicId || '',
         })
-        setRestaurants((prev) =>
-          prev.map((r) =>
-            r.name === restName ? { ...r, items: [...(r.items || []), created] } : r
-          )
-        )
-        showToast('Item added')
+        await loadPublicCatalog()
+        showToast(`${created.name} added`)
+        return { ok: true, food: created }
       } catch (err) {
-        showToast(err.message || 'Failed to add item')
+        const msg = err.message || 'Failed to add item'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
+  )
+
+  const updateMenuItem = useCallback(
+    async (itemId, payload) => {
+      try {
+        const updated = await foodService.update(itemId, payload)
+        await loadPublicCatalog()
+        showToast(`${updated.name} updated`)
+        return { ok: true, food: updated }
+      } catch (err) {
+        const msg = err.message || 'Failed to update item'
+        showToast(msg)
+        return { ok: false, error: msg }
+      }
+    },
+    [loadPublicCatalog, showToast]
   )
 
   const deleteMenuItem = useCallback(
     async (restName, itemId, itemName) => {
       try {
         await foodService.remove(itemId)
-        setRestaurants((prev) =>
-          prev.map((r) =>
-            r.name === restName
-              ? { ...r, items: (r.items || []).filter((i) => i.id !== itemId) }
-              : r
-          )
-        )
-        showToast(`${itemName} deleted`)
+        await loadPublicCatalog()
+        showToast(`${itemName || 'Item'} deleted`)
+        return { ok: true }
       } catch (err) {
-        showToast(err.message || 'Failed to delete item')
+        const msg = err.message || 'Failed to delete item'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
   )
 
   const toggleMenuItemAvailability = useCallback(
     async (restName, itemId) => {
       try {
         const updated = await foodService.toggleAvailability(itemId)
-        setRestaurants((prev) =>
-          prev.map((r) =>
-            r.name === restName
-              ? {
-                  ...r,
-                  items: (r.items || []).map((i) => (i.id === itemId ? updated : i)),
-                }
-              : r
-          )
-        )
+        await loadPublicCatalog()
         showToast(updated.available ? 'Item available' : 'Item hidden')
+        return { ok: true, food: updated }
       } catch (err) {
-        showToast(err.message || 'Failed to toggle availability')
+        const msg = err.message || 'Failed to toggle availability'
+        showToast(msg)
+        return { ok: false, error: msg }
       }
     },
-    [showToast]
+    [loadPublicCatalog, showToast]
   )
 
   // Owner stock requests & Admin approval
@@ -837,10 +915,13 @@ export function BtzProvider({ children }) {
     markPayoutPaid,
     toggleRestaurantOpen,
     addRestaurant,
+    updateRestaurant,
     deleteRestaurant,
     addCategory,
+    updateCategory,
     deleteCategory,
     addMenuItem,
+    updateMenuItem,
     deleteMenuItem,
     toggleMenuItemAvailability,
     notifs,

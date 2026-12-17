@@ -11,7 +11,10 @@ export default function DishRow({ item, showShop = true }) {
   const thumb = item.image || (cat && cat.image) || (shop && shop.image) || ''
   const qty = getItemQty(item.id)
   const shopOpen = shop ? shop.open !== false : true
-  const isAvailable = item.available !== false
+  const isAvailable =
+    item.available !== false &&
+    !item.out &&
+    (item.qty === undefined || Number(item.qty) > 0)
 
   const cartItemPayload = {
     id: item.id,

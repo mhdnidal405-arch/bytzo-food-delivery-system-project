@@ -61,7 +61,11 @@ export default function FoodDetailsPage() {
   const imageSrc = item.image || (catObj && catObj.image) || shop.image || ''
   const qty = getItemQty(item.id)
   const shopOpen = shop.open !== false
-  const canOrder = shopOpen && item.available !== false
+  const isItemAvailable =
+    item.available !== false &&
+    !item.out &&
+    (item.qty === undefined || Number(item.qty) > 0)
+  const canOrder = shopOpen && isItemAvailable
 
   const cartItemPayload = {
     id: item.id,
@@ -147,7 +151,7 @@ export default function FoodDetailsPage() {
                   {item.category}
                 </Link>
                 <span className={`tag ${canOrder ? 'ok' : 'bad'}`}>
-                  {!shopOpen ? 'Outlet Closed' : item.available ? 'In Stock' : 'Out of Stock'}
+                  {!shopOpen ? 'Outlet Closed' : isItemAvailable ? 'In Stock' : 'Out of Stock'}
                 </span>
               </div>
 

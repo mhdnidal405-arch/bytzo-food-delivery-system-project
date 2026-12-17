@@ -1,51 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useBtz } from '../../context/BtzContext'
-import { BYTZO_CATEGORIES, BYTZO_SHOPS } from '../../data/bytzoCatalog'
 import '../../styles/homepageScoped.css'
-
-const TOP_4_META = [
-  {
-    id: 1,
-    name: 'Copper Kitchen',
-    rating: '4.9',
-    eta: '25–30 min',
-    price: '₹150–270',
-    tag: 'Biryani & Grill',
-    open: true,
-    note: 'Aromatic dum biryani, grilled chicken and Chinese specials.',
-  },
-  {
-    id: 2,
-    name: 'Malabar Khansaama',
-    rating: '4.8',
-    eta: '28–35 min',
-    price: '₹140–290',
-    tag: 'Malabar & North Indian',
-    open: true,
-    note: 'Rich Malabar spices, tandoor platters and creamy curries.',
-  },
-  {
-    id: 3,
-    name: 'Amma Hotel',
-    rating: '4.9',
-    eta: '20–25 min',
-    price: '₹80–220',
-    tag: 'Kerala Meals',
-    open: true,
-    note: 'Traditional Kerala meals, fish curry and homestyle breakfast.',
-  },
-  {
-    id: 4,
-    name: 'Viceroy Restaurant',
-    rating: '4.7',
-    eta: '25–35 min',
-    price: '₹180–340',
-    tag: 'Mandi & Arabian',
-    open: true,
-    note: 'Arabian-style grilled chicken and signature kuzhimandhi.',
-  },
-]
 
 const CUSTOMER_REVIEWS = [
   {
@@ -76,7 +32,7 @@ const CUSTOMER_REVIEWS = [
 
 function HomePage() {
   const navigate = useNavigate()
-  const { user, authLoading } = useBtz()
+  const { user, authLoading, restaurants, categories, dataLoading } = useBtz()
   const [searchText, setSearchText] = useState('')
   const scopeRef = useRef(null)
   const trackRef = useRef(null)
@@ -87,30 +43,63 @@ function HomePage() {
     navigate('/login')
   }
 
-  const heroImages = useMemo(() => {
-    const map = Object.fromEntries(BYTZO_CATEGORIES.map((c) => [c.name, c.image]))
-    const fallback = BYTZO_CATEGORIES[0]?.image || ''
-    return {
-      biryani: map['Biryani'] || fallback,
-      pizza: map['Pizza'] || fallback,
-      meals: map['Kerala Meals'] || fallback,
-      chicken: map['Chicken'] || fallback,
-      shakes: map['Juices & Shakes'] || fallback,
-    }
-  }, [])
-
-  const doubledCategories = useMemo(
-    () => [...BYTZO_CATEGORIES, ...BYTZO_CATEGORIES],
-    [],
+  const approvedRestaurants = useMemo(
+    () => restaurants.filter((r) => r.approved !== false),
+    [restaurants],
   )
 
+  const heroImages = useMemo(() => {
+    const catMap = Object.fromEntries(categories.map((c) => [c.name, c.image]))
+    const firstFoodImg = approvedRestaurants
+      .flatMap((r) => r.items || [])
+      .find((i) => i.image)?.image
+    const firstRestImg = approvedRestaurants.find((r) => r.image)?.image
+    const fallback =
+      categories.find((c) => c.image)?.image || firstRestImg || firstFoodImg || ''
+    return {
+      biryani: catMap['Biryani'] || firstRestImg || fallback,
+      pizza: catMap['Pizza'] || firstFoodImg || fallback,
+      meals: catMap['Kerala Meals'] || fallback,
+      chicken: catMap['Chicken'] || fallback,
+      shakes: catMap['Juices & Shakes'] || fallback,
+    }
+  }, [categories, approvedRestaurants])
+
+  const doubledCategories = useMemo(() => {
+    if (categories.length === 0) return []
+    return categories.length >= 4 ? [...categories, ...categories] : categories
+  }, [categories])
+
   const top4Kitchens = useMemo(() => {
-    const shopImageMap = Object.fromEntries(BYTZO_SHOPS.map((s) => [s.id, s.image]))
-    return TOP_4_META.map((kitchen) => ({
-      ...kitchen,
-      image: shopImageMap[kitchen.id] || heroImages.biryani,
-    }))
-  }, [heroImages.biryani])
+    const sorted = [...approvedRestaurants].sort((a, b) => {
+      const aOpen = a.open !== false ? 1 : 0
+      const bOpen = b.open !== false ? 1 : 0
+      return bOpen - aOpen
+    })
+    return sorted.slice(0, 4).map((shop) => {
+      const items = shop.items || []
+      const prices = items
+        .map((i) => Number(i.priceMin ?? i.price ?? 0))
+        .filter((p) => p > 0)
+      const priceLabel =
+        prices.length > 0
+          ? prices.length === 1 || Math.min(...prices) === Math.max(...prices)
+            ? `₹${Math.min(...prices)}`
+            : `₹${Math.min(...prices)}–${Math.max(...prices)}`
+          : `${items.length} items`
+      return {
+        id: shop.id,
+        name: shop.name,
+        image: shop.image || '',
+        open: shop.open !== false,
+        rating: '4.9',
+        tag: shop.group || 'Partner Kitchen',
+        eta: '25–35 min',
+        note: shop.description || shop.note || shop.meta || 'Freshly prepared local dishes.',
+        price: priceLabel,
+      }
+    })
+  }, [approvedRestaurants])
 
   useEffect(() => {
     let rafId = 0
@@ -177,29 +166,33 @@ function HomePage() {
         <span className="hero-ring r1" aria-hidden="true" />
         <span className="hero-ring r2" aria-hidden="true" />
 
-        <Link
-          to="/login"
-          className="hero-side-photo left"
-          aria-label="Royal Dum Biryani — Sign in to order"
-        >
-          <img src={heroImages.biryani} alt="Signature Chicken Dum Biryani" />
-          <div className="side-tag">
-            <span>Royal Dum Biryani</span>
-            <span>★ 4.9</span>
-          </div>
-        </Link>
+        {heroImages.biryani && (
+          <Link
+            to="/login"
+            className="hero-side-photo left"
+            aria-label="Signature Kitchen Dish — Sign in to order"
+          >
+            <img src={heroImages.biryani} alt="Signature Dish" />
+            <div className="side-tag">
+              <span>Signature Dishes</span>
+              <span>★ 4.9</span>
+            </div>
+          </Link>
+        )}
 
-        <Link
-          to="/login"
-          className="hero-side-photo right"
-          aria-label="Artisan Pizza — Sign in to order"
-        >
-          <img src={heroImages.pizza} alt="Artisan Cheese Pizza" />
-          <div className="side-tag">
-            <span>Artisan Pizza</span>
-            <span>25 min</span>
-          </div>
-        </Link>
+        {heroImages.pizza && (
+          <Link
+            to="/login"
+            className="hero-side-photo right"
+            aria-label="Freshly Prepared — Sign in to order"
+          >
+            <img src={heroImages.pizza} alt="Freshly Prepared Meal" />
+            <div className="side-tag">
+              <span>Freshly Made</span>
+              <span>25 min</span>
+            </div>
+          </Link>
+        )}
 
         <div className="hero-inner">
           <Link to="/login" className="hero-eyebrow">
@@ -209,8 +202,9 @@ function HomePage() {
             Order food. Explore local kitchens. <span>Bytzo it!</span>
           </h1>
           <p className="hero-sub">
-            Freshly cooked meals from 33+ trusted local restaurants, cafes, and
-            bakeries — sign in to explore menus &amp; order fresh.
+            {approvedRestaurants.length > 0
+              ? `Freshly cooked meals from ${approvedRestaurants.length} trusted local restaurant${approvedRestaurants.length === 1 ? '' : 's'} — sign in to explore menus & order fresh.`
+              : 'Freshly cooked meals from trusted local restaurants, cafes, and bakeries — sign in to explore menus & order fresh.'}
           </p>
 
           <div className="hero-search-row">
@@ -269,25 +263,33 @@ function HomePage() {
                 <span className="offer-pill">UPTO 20% OFF • CODE BYTZO20</span>
               </div>
               <span className="explore-btn">Explore Kitchens →</span>
-              <img
-                className="feature-card-img"
-                src={heroImages.meals}
-                alt="Kerala Meals"
-              />
+              {heroImages.meals && (
+                <img
+                  className="feature-card-img"
+                  src={heroImages.meals}
+                  alt="Food Delivery"
+                />
+              )}
             </button>
 
             <button type="button" className="feature-card" onClick={goLogin}>
               <div>
                 <h3>BEST FOOD OPTIONS</h3>
-                <div className="sub">15+ FRESH CUISINE CATEGORIES</div>
+                <div className="sub">
+                  {categories.length > 0
+                    ? `${categories.length} FRESH CUISINE CATEGORIES`
+                    : 'FRESH CUISINE CATEGORIES'}
+                </div>
                 <span className="offer-pill">MEALS STARTING AT ₹80</span>
               </div>
               <span className="explore-btn">Browse Options →</span>
-              <img
-                className="feature-card-img"
-                src={heroImages.chicken}
-                alt="Signature Chicken Specials"
-              />
+              {heroImages.chicken && (
+                <img
+                  className="feature-card-img"
+                  src={heroImages.chicken}
+                  alt="Best Food Options"
+                />
+              )}
             </button>
 
             <button type="button" className="feature-card" onClick={goLogin}>
@@ -297,11 +299,13 @@ function HomePage() {
                 <span className="offer-pill">FREE DELIVERY • CODE FREEDEL</span>
               </div>
               <span className="explore-btn">Track Live →</span>
-              <img
-                className="feature-card-img"
-                src={heroImages.shakes}
-                alt="Juices and Shakes"
-              />
+              {heroImages.shakes && (
+                <img
+                  className="feature-card-img"
+                  src={heroImages.shakes}
+                  alt="Express Tracking"
+                />
+              )}
             </button>
           </div>
         </div>
@@ -348,29 +352,61 @@ function HomePage() {
               hoveredRef.current = false
             }}
           >
-            <div className="options-track" ref={trackRef}>
-              {doubledCategories.map((cat, idx) => (
-                <button
-                  type="button"
-                  key={`${cat.name}-${idx}`}
-                  className="food-opt-card"
-                  onClick={goLogin}
-                >
-                  <div className="food-opt-img-wrap">
-                    <img src={cat.image} alt={cat.name} loading="lazy" />
-                  </div>
-                  <strong>{cat.name}</strong>
-                  <span>Order Now</span>
-                </button>
-              ))}
-            </div>
+            {doubledCategories.length === 0 ? (
+              <div
+                style={{
+                  padding: '28px 20px',
+                  textAlign: 'center',
+                  background: '#fff',
+                  borderRadius: 18,
+                  border: '1px dashed rgba(106,44,216,0.22)',
+                  color: 'var(--mute)',
+                }}
+              >
+                {dataLoading
+                  ? 'Loading categories…'
+                  : 'No categories published yet. Categories added in the Admin Dashboard will appear here.'}
+              </div>
+            ) : (
+              <div className="options-track" ref={trackRef}>
+                {doubledCategories.map((cat, idx) => (
+                  <button
+                    type="button"
+                    key={`${cat.name}-${idx}`}
+                    className="food-opt-card"
+                    onClick={goLogin}
+                  >
+                    <div className="food-opt-img-wrap">
+                      {cat.image ? (
+                        <img src={cat.image} alt={cat.name} loading="lazy" />
+                      ) : (
+                        <div
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'grid',
+                            placeItems: 'center',
+                            fontSize: '2.4rem',
+                            background: 'rgba(106,44,216,0.08)',
+                          }}
+                        >
+                          {cat.emoji || '🍽️'}
+                        </div>
+                      )}
+                    </div>
+                    <strong>{cat.name}</strong>
+                    <span>Order Now</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 
         <section id="top-kitchens" className="reveal">
           <div className="section-head" style={{ marginTop: 28 }}>
             <div>
-              <h2>Top 4 Partner Kitchens</h2>
+              <h2>Featured Partner Kitchens</h2>
               <p>
                 Tap any kitchen to sign in and unlock its full menu &amp;
                 instant ordering.
@@ -386,45 +422,80 @@ function HomePage() {
             </button>
           </div>
 
-          <div className="top-kitchens-grid">
-            {top4Kitchens.map((shop) => (
-              <article
-                key={shop.id}
-                className="shop-card"
-                onClick={goLogin}
-              >
-                <div className="shop-thumb">
-                  <img src={shop.image} alt={shop.name} loading="lazy" />
-                  <span className={`shop-badge ${shop.open ? 'open' : 'closed'}`}>
-                    {shop.open ? 'Open' : 'Closed'}
-                  </span>
-                  <span className="shop-rating">
-                    <b>★</b> {shop.rating}
-                  </span>
-                </div>
-                <div className="shop-body">
-                  <h3>{shop.name}</h3>
-                  <div className="shop-meta">
-                    {shop.tag} • {shop.eta}
+          {top4Kitchens.length === 0 ? (
+            <div
+              style={{
+                padding: '32px 20px',
+                textAlign: 'center',
+                background: '#fff',
+                borderRadius: 18,
+                border: '1px dashed rgba(106,44,216,0.22)',
+                color: 'var(--mute)',
+              }}
+            >
+              {dataLoading
+                ? 'Loading partner kitchens…'
+                : 'No restaurants published yet. Add restaurants in the Admin Dashboard to show them here.'}
+            </div>
+          ) : (
+            <div className="top-kitchens-grid">
+              {top4Kitchens.map((shop) => (
+                <article
+                  key={shop.id}
+                  className="shop-card"
+                  onClick={goLogin}
+                >
+                  <div className="shop-thumb">
+                    {shop.image ? (
+                      <img src={shop.image} alt={shop.name} loading="lazy" />
+                    ) : (
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          minHeight: 168,
+                          background: 'linear-gradient(135deg,#6a2cd8,#86e02c)',
+                          color: '#fff',
+                          display: 'grid',
+                          placeItems: 'center',
+                          fontSize: '2.2rem',
+                          fontWeight: 800,
+                        }}
+                      >
+                        {shop.name.slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className={`shop-badge ${shop.open ? 'open' : 'closed'}`}>
+                      {shop.open ? 'Open' : 'Closed'}
+                    </span>
+                    <span className="shop-rating">
+                      <b>★</b> {shop.rating}
+                    </span>
                   </div>
-                  <p className="shop-note">{shop.note}</p>
-                  <div className="shop-foot">
-                    <span>{shop.price}</span>
-                    <button
-                      type="button"
-                      className="shop-order-btn"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        goLogin()
-                      }}
-                    >
-                      Sign in to Order →
-                    </button>
+                  <div className="shop-body">
+                    <h3>{shop.name}</h3>
+                    <div className="shop-meta">
+                      {shop.tag} • {shop.eta}
+                    </div>
+                    <p className="shop-note">{shop.note}</p>
+                    <div className="shop-foot">
+                      <span>{shop.price}</span>
+                      <button
+                        type="button"
+                        className="shop-order-btn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          goLogin()
+                        }}
+                      >
+                        Sign in to Order →
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section id="reviews" className="reviews-section reveal">
